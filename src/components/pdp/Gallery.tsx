@@ -53,7 +53,7 @@ export default function Gallery({
   return (
     <div className={`flex min-w-0 flex-col gap-3 ${hasThumbs ? "lg:flex-row-reverse" : ""}`}>
       <div
-        className={`photo-in relative aspect-square flex-1 overflow-hidden rounded-[var(--radius-card)] ${
+        className={`relative aspect-square flex-1 overflow-hidden rounded-[var(--radius-card)] ${
           images.length > 0 ? "bg-white ring-1 ring-line/60" : "bg-cream"
         }`}
       >

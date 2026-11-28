@@ -207,7 +207,7 @@ export default function CartView({
                       onClick={() => setGiftSize(size)}
                       aria-pressed={size === giftSize}
                       className={`rounded-full border px-3 py-1 text-xs transition-colors ${
-                        size === giftSize ? "border-action bg-action text-white" : "border-line bg-paper text-ink hover:border-copper/60"
+                        size === giftSize ? "border-ink bg-ink text-ivory" : "border-line bg-paper text-ink hover:border-copper/60"
                       }`}
                     >
                       {size}
@@ -306,9 +306,9 @@ export default function CartView({
         <Link
           href="/checkout"
           onClick={() => fpixel.initiateCheckout({ contents: pixelContents(cart), value: cart.total })}
-          className="btn-buy flex w-full items-center justify-center gap-2 rounded-full px-6 py-4 text-sm tracking-[0.08em]"
+          className="btn-copper flex w-full items-center justify-center gap-2 rounded-full px-6 py-4 text-sm tracking-[0.08em]"
         >
-          מעבר לתשלום
+          המשך לתשלום
           <span aria-hidden="true">←</span>
         </Link>
         <p className="text-center text-xs text-stone">PayPal · כרטיס אשראי · תשלום מאובטח</p>

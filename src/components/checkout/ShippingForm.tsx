@@ -95,7 +95,7 @@ export default function ShippingForm({
         type="submit"
         disabled={submitting}
         aria-busy={submitting || undefined}
-        className="btn-buy flex w-full items-center justify-center gap-2 rounded-full px-8 py-4 text-sm tracking-[0.08em] disabled:opacity-70"
+        className="btn-copper flex w-full items-center justify-center gap-2 rounded-full px-8 py-4 text-sm tracking-[0.08em] disabled:opacity-70"
       >
         {submitting ? "שומרים את הפרטים…" : "המשך לבחירת אמצעי תשלום"}
         {!submitting && <span aria-hidden="true">←</span>}

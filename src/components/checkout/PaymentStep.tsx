@@ -193,7 +193,7 @@ export default function PaymentStep({
               type="button"
               onClick={payWithHyp}
               disabled={hypState === "loading"}
-              className="btn-buy flex w-full items-center justify-center gap-2 rounded-full px-8 py-4 text-sm tracking-[0.06em] disabled:opacity-60"
+              className="btn-copper flex w-full items-center justify-center gap-2 rounded-full px-8 py-4 text-sm tracking-[0.06em] disabled:opacity-60"
             >
               <LockIcon />
               {hypState === "loading" ? "מעבירים לדף התשלום המאובטח…" : `לתשלום מאובטח · ${formatPrice(cart.total)}`}

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useCartCount } from "@/lib/cart";
-import { openCartDrawer } from "@/lib/cart-drawer";
 import { categories } from "@/lib/products";
 import Logo from "./Logo";
 
@@ -73,26 +72,22 @@ export default function Header() {
           <Logo />
         </Link>
 
-        <button
-          type="button"
-          onClick={() => {
-            close();
-            openCartDrawer();
-          }}
-          aria-label={count > 0 ? `פתיחת סל הקניות, ${count} פריטים` : "פתיחת סל הקניות"}
+        <Link
+          href="/cart"
+          onClick={close}
           className="relative -me-2 flex items-center gap-2 justify-self-end p-2 text-sm text-ink/80 transition-colors hover:text-copper"
         >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">
             <path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8Z" />
             <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
           </svg>
           <span className="hidden sm:inline">סל קניות</span>
           {count > 0 && (
-            <span className="absolute -top-0.5 end-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-action px-1 text-[11px] font-medium text-white sm:static">
+            <span className="absolute -top-0.5 end-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-copper px-1 text-[11px] font-medium text-white sm:static">
               {count}
             </span>
           )}
-        </button>
+        </Link>
       </div>
 
       {open && (

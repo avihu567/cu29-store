@@ -55,7 +55,7 @@ export default function Home() {
             </p>
 
             <div className="mt-10 flex flex-wrap gap-3">
-              <ButtonLink href="/shop#bottles" variant="buy">לבחירת הבקבוק שלך</ButtonLink>
+              <ButtonLink href="/shop">לקולקציה</ButtonLink>
               <ButtonLink href="/ritual" variant="outline">
                 גלו את הטקס
               </ButtonLink>
@@ -77,7 +77,6 @@ export default function Home() {
                   sizes="(min-width: 1024px) 45vw, 90vw"
                   priority
                   tint={false}
-                  className="hero-settle"
                 />
               ) : (
                 <div className="absolute inset-0 flex items-center justify-center">
@@ -99,7 +98,7 @@ export default function Home() {
       {/* ───────── Philosophy ───────── */}
       <section className="py-28 sm:py-36 lg:py-44">
         <Container className="grid items-center gap-16 lg:grid-cols-[1fr_1.2fr] lg:gap-28">
-          <div className="reveal relative flex justify-center">
+          <div className="relative flex justify-center">
             <div className="relative flex aspect-square w-full max-w-md items-center justify-center overflow-hidden rounded-full bg-cream">
               {philosophyPhoto ? (
                 <LifestylePhoto src={philosophyPhoto} alt={getLifestyleAlt("philosophy")} sizes="(min-width: 1024px) 28rem, 90vw" />

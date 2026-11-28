@@ -3,33 +3,18 @@ import Link from "next/link";
 import BrandPlaceholder from "./BrandPlaceholder";
 import ProductArt from "./ProductArt";
 import { getGallery } from "@/lib/product-images";
-import { type GalleryImage, type Product, formatPrice } from "@/lib/products";
-import { bottleVariantImages } from "@/lib/variant-images";
+import { type Product, formatPrice } from "@/lib/products";
 
 /**
- * Product card: square white frame. Bottles show the clean studio photo and
- * cross-fade to the same bottle with its gift box on hover, keyboard focus or
- * press (tap on mobile), with a slight zoom. Other products use gallery
- * images 1 → 2. Falls back to the vector art when there are no photos.
+ * Product card: square white frame with gallery image 1; image 2 fades in on
+ * hover (desktop). Falls back to the vector art when there are no photos.
  */
-function cardPhotos(product: Product): [GalleryImage?, GalleryImage?] {
-  const gallery = getGallery(product);
-  if (product.ringColors) {
-    const [clean, box] = bottleVariantImages(product.size, product.ringColors[0]);
-    return [clean ?? gallery[0], box ?? gallery[1]];
-  }
-  return [gallery[0], gallery[1]];
-}
-
 export default function ProductCard({ product }: { product: Product }) {
-  const [main, hover] = cardPhotos(product);
+  const [main, hover] = getGallery(product);
 
   return (
-    <Link
-      href={`/product/${product.slug}`}
-      className="reveal group block rounded-[var(--radius-card)] [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-copper"
-    >
-      <div className="relative aspect-square overflow-hidden rounded-[var(--radius-card)] bg-white ring-1 ring-line/60 transition-[box-shadow] duration-500 ease-out group-hover:shadow-[var(--shadow-soft)] group-hover:ring-copper/35">
+    <Link href={`/product/${product.slug}`} className="reveal group block">
+      <div className="relative aspect-square overflow-hidden rounded-[var(--radius-card)] bg-white ring-1 ring-line/60 transition-all duration-500 ease-out group-hover:-translate-y-1.5 group-hover:shadow-[var(--shadow-lift)] group-hover:ring-copper/35">
         {(product.isComingSoon || product.badge) && (
           <span className="absolute start-4 top-4 z-10 rounded-full bg-paper/90 px-3 py-1 text-[11px] tracking-[0.08em] text-copper-deep ring-1 ring-copper/20 backdrop-blur">
             {product.isComingSoon ? "בקרוב בקולקציה" : product.badge}
@@ -37,13 +22,13 @@ export default function ProductCard({ product }: { product: Product }) {
         )}
 
         {main ? (
-          <div className="absolute inset-0 transition-[scale] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] group-focus-visible:scale-[1.03] group-active:scale-[1.03]">
+          <div className="absolute inset-0 transition-transform duration-[900ms] ease-out group-hover:scale-[1.04]">
             <Image
               src={main.src}
               alt={main.alt}
               fill
               sizes="(min-width: 1024px) 25vw, 50vw"
-              className={`object-contain transition-opacity duration-500 ease-out ${hover ? "group-hover:opacity-0 group-focus-visible:opacity-0 group-active:opacity-0" : ""}`}
+              className={`object-contain transition-opacity duration-500 ${hover ? "group-hover:opacity-0" : ""}`}
             />
             {hover && (
               <Image
@@ -53,7 +38,7 @@ export default function ProductCard({ product }: { product: Product }) {
                 fill
                 loading="lazy"
                 sizes="(min-width: 1024px) 25vw, 50vw"
-                className="object-contain opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100 group-focus-visible:opacity-100 group-active:opacity-100"
+                className="object-contain opacity-0 transition-opacity duration-500 group-hover:opacity-100"
               />
             )}
           </div>
