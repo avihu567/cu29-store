@@ -180,11 +180,13 @@ export default function ProductHero({
             {product.titleEn}
           </p>
 
+          {rating.count > 0 && (
           <a href="#reviews" className="mt-5 inline-flex items-center gap-2 text-sm text-stone hover:text-ink">
             <StarRating value={rating.average} />
             <span className="text-ink">{rating.average.toFixed(1)}/5</span>
             <span className="underline-offset-4 hover:underline">({rating.count} ביקורות)</span>
           </a>
+          )}
 
           <div className="mt-9 flex items-baseline gap-3 border-t border-line/70 pt-9">
             {purchasable && price !== undefined ? (

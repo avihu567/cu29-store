@@ -1,14 +1,17 @@
 import StarRating from "./pdp/StarRating";
+import ReviewCard from "./ReviewCard";
 import { Container, SectionHeading } from "./ui";
-import { ratingSummary, reviews } from "@/lib/reviews";
+import { bottleReviews, ratingSummary } from "@/lib/reviews";
+import { reviewImageSrc } from "@/lib/review-images";
 
-/** Homepage testimonials, drawn from the same data as the product pages. */
+/** Homepage reviews (copper bottles only). Hidden when there are none. */
 export default function Reviews() {
+  const list = bottleReviews.slice(0, 6);
+  if (list.length === 0) return null;
   const { average, count } = ratingSummary();
-  const list = reviews.slice(0, 3);
 
   return (
-    <section className="texture-stone bg-cream py-28 sm:py-40">
+    <section className="bg-paper py-24 sm:py-32">
       <Container>
         <SectionHeading center eyebrow="מה אומרים עלינו" title="רגעים קטנים של טקס" />
         <div className="mt-6 flex items-center justify-center gap-3 text-sm text-stone">
@@ -17,23 +20,15 @@ export default function Reviews() {
             {average.toFixed(1)} מתוך 5 · {count} ביקורות
           </span>
         </div>
-        <div className="mt-16 grid gap-5 md:grid-cols-3">
+        {/* Mobile: horizontal swipe; desktop: grid */}
+        <div className="-mx-5 mt-14 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0">
           {list.map((r) => (
-            <figure key={r.name + r.date} className="reveal lift flex flex-col rounded-[var(--radius-card)] bg-paper/90 p-10 shadow-[var(--shadow-soft)] ring-1 ring-line/50 hover:ring-copper/30">
-              <StarRating value={r.rating} className="h-3.5 w-3.5" />
-              <blockquote className="mt-6 flex-1 font-serif text-xl font-light leading-9 text-ink">
-                ״{r.text}״
-              </blockquote>
-              <figcaption className="mt-8 flex items-center gap-3 text-sm text-stone">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-sand font-serif text-ink">
-                  {r.name.charAt(0)}
-                </span>
-                <span>
-                  {r.name} · {r.city}
-                  {r.variant && <span className="block text-xs text-stone/80">{r.variant}</span>}
-                </span>
-              </figcaption>
-            </figure>
+            <ReviewCard
+              key={r.name + r.date}
+              review={r}
+              imageSrc={reviewImageSrc(r.image)}
+              className="w-[85%] shrink-0 snap-start md:w-auto"
+            />
           ))}
         </div>
       </Container>

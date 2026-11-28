@@ -1,10 +1,10 @@
 import { ratingSummary, reviewsFor } from "@/lib/reviews";
+import { reviewImageSrc } from "@/lib/review-images";
+import ReviewCard from "../ReviewCard";
 import type { CategoryId } from "@/lib/products";
 import ReviewForm from "./ReviewForm";
 import UgcGallery from "./UgcGallery";
 import StarRating from "./StarRating";
-
-const dateFormat = new Intl.DateTimeFormat("he-IL", { month: "long", year: "numeric" });
 
 export default function ProductReviews({
   category,
@@ -29,6 +29,8 @@ export default function ProductReviews({
           </p>
           <h2 className="mt-5 font-serif text-3xl font-light text-ink sm:text-4xl">מה הלקוחות שלנו אומרים</h2>
 
+          {count > 0 && (
+          <>
           <div className="mt-8 flex items-end gap-4">
             <span className="text-6xl font-serif font-light text-ink" dir="ltr">{average.toFixed(1)}</span>
             <div className="pb-2">
@@ -51,27 +53,25 @@ export default function ProductReviews({
               </li>
             ))}
           </ul>
+          </>
+          )}
 
           <ReviewForm productName={productName} />
         </div>
 
-        <ul className="space-y-4">
-          {list.map((r) => (
-            <li key={r.name + r.date} className="rounded-3xl bg-paper p-7 shadow-[0_18px_40px_-34px_rgba(91,63,44,0.5)] sm:p-9">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <StarRating value={r.rating} className="h-3.5 w-3.5" />
-                <span className="text-xs text-stone">{dateFormat.format(new Date(r.date))}</span>
-              </div>
-              <blockquote className="mt-4 font-serif text-xl font-light leading-9 text-ink">״{r.text}״</blockquote>
-              <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-stone">
-                <span className="text-ink">{r.name}</span>
-                <span>{r.city}</span>
-                {r.variant && <span className="rounded-full bg-ivory px-2.5 py-0.5 text-xs">{r.variant}</span>}
-                {r.verified && <span className="text-xs text-copper">✓ רכישה מאומתת</span>}
-              </p>
-            </li>
-          ))}
-        </ul>
+        {count > 0 ? (
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {list.map((r) => (
+              <li key={r.name + r.date} className="flex">
+                <ReviewCard review={r} imageSrc={reviewImageSrc(r.image)} className="w-full" />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="flex items-center justify-center rounded-3xl border border-hairline bg-white p-10 text-center text-stone">
+            עדיין אין חוות דעת על המוצר הזה. רכשתם? נשמח לשמוע איך היה.
+          </div>
+        )}
       </div>
       <UgcGallery productName={productName} />
     </section>
