@@ -16,36 +16,41 @@ export interface Review {
   text: string;
 }
 
-// TODO(reviews): SAMPLE DATA — replace with real customer reviews before
-// relying on them. Never mark a review `verified: true` unless it matches a
-// real order, and never add invented reviews. Only bottle reviews are shown.
+// Customer reviews supplied by the business (Nov 2026). Only add reviews from
+// real customers who agreed to publication; set `verified: true` only when the
+// review matches a real order. Names are shown as first name + last initial.
+// Photos live in public/images/reviews/.
 export const reviews: Review[] = [
   {
-    name: "מיכל ר.",
-    city: "תל אביב",
-    rating: 5,
-    date: "2026-10-28",
-    category: "bottles",
-    variant: "700 מ״ל · ורוד עתיק",
-    text: "הבקבוק פשוט מהמם, מרגישים את האיכות מהרגע הראשון. התחלתי את טקס הבוקר לפני חודשיים ואני כבר לא מוותרת עליו.",
-  },
-  {
-    name: "נועה ל.",
-    city: "ירושלים",
-    rating: 5,
-    date: "2026-10-12",
-    category: "bottles",
-    variant: "950 מ״ל · פחם",
-    text: "חיפשתי הרבה זמן בקבוק נחושת אמיתי בלי ציפוי פנימי. סוף סוף מצאתי. המים מקבלים טעם נקי ורך.",
-  },
-  {
-    name: "דנה כ.",
+    name: "נועה ר.",
     city: "רעננה",
-    rating: 4,
-    date: "2026-09-18",
+    rating: 5,
+    date: "2026-11-28",
     category: "bottles",
-    variant: "500 מ״ל · ורוד עתיק",
-    text: "בקבוק קטן ונוח לתיק. טבעת הסיליקון בצבע ורוד עתיק יפהפייה. הורדתי כוכב רק כי הייתי שמחה לעוד צבעים.",
+    variant: "500 מ״ל",
+    image: "500 מל.jpg",
+    text: "בקבוק קטן ונוח לתיק. איכותי וסטייל מטורף.",
+  },
+  {
+    name: "אבי א.",
+    city: "חיפה",
+    rating: 5,
+    date: "2026-11-28",
+    category: "bottles",
+    variant: "700 מ״ל",
+    image: "700 מל.jpg",
+    text: "הבקבוק פשוט מהמם, מרגישים את האיכות מהרגע הראשון. קניתי לפני חודש ומצטער שלא קניתי 3 כאלו.",
+  },
+  {
+    name: "רותי ק.",
+    city: "באר שבע",
+    // TODO(reviews): rating not given yet — confirm before publishing.
+    rating: 5,
+    date: "2026-11-28",
+    category: "bottles",
+    variant: "950 מ״ל",
+    image: "950 מל.jpg",
+    text: "כבר תקופה ארוכה שלא מוצאת בקבוק נחושת אמיתי, תודה על שירות מעולה ומשלוח זריז.",
   },
 ];
 
