@@ -8,6 +8,8 @@ import CompleteRitual from "@/components/pdp/CompleteRitual";
 import FinalCta from "@/components/pdp/FinalCta";
 import ProductHero from "@/components/pdp/ProductHero";
 import ProductReviews from "@/components/pdp/ProductReviews";
+import FaqSection from "@/components/FaqSection";
+import { buyerFaq } from "@/lib/faq";
 import RitualStory from "@/components/pdp/RitualStory";
 import { getGallery } from "@/lib/product-images";
 import { getCategory, getProduct, getSizeVariants, products } from "@/lib/products";
@@ -27,6 +29,7 @@ export async function generateMetadata({
     ? {
         title: `${product.name} – ${product.titleEn}`,
         description: product.shortDescription,
+        alternates: { canonical: `/product/${product.slug}` },
       }
     : {};
 }
@@ -96,6 +99,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
       <RitualStory />
       {!product.accessory && <CareGuide category={product.category} />}
       <ProductReviews category={product.category} productName={product.name} />
+      {product.ringColors && <FaqSection items={buyerFaq()} intro="מה כדאי לדעת לפני שבוחרים בקבוק." className="bg-paper" />}
       <CompleteRitual product={product} />
       <FinalCta />
     </>

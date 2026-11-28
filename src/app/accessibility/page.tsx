@@ -5,6 +5,7 @@ import LegalPage, { LegalSection } from "@/components/legal/LegalPage";
 import { BUSINESS } from "@/lib/business";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/accessibility" },
   title: "הצהרת נגישות",
   description:
     "הצהרת הנגישות של CU29: התאמה לתקן ישראלי 5568 (WCAG 2.0 ברמה AA), תפריט נגישות, ניווט במקלדת, תמיכה בקוראי מסך ופרטי רכז הנגישות.",

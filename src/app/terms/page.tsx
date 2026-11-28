@@ -8,6 +8,7 @@ import {
 } from "@/components/legal/terms-content";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/terms" },
   title: "תקנון האתר ותנאי שימוש",
   description:
     "תקנון האתר של CU29 (פיאסטה, עוסק מורשה 318464187): הזמנות ותשלום, משלוחים, ביטול עסקה, היגיינה לכלי שתייה, אחריות, גילוי נאות רפואי, פרטיות ונגישות.",

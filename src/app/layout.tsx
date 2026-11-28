@@ -5,6 +5,7 @@ import Footer from "@/components/Footer";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import AccessibilityWidget from "@/components/AccessibilityWidget";
 import MetaPixel from "@/components/analytics/MetaPixel";
+import { SITE_URL, jsonLdString, organizationJsonLd } from "@/lib/structured-data";
 import "./globals.css";
 
 // Body & UI typeface: Rubik — body copy, descriptions, navigation, pills, buttons.
@@ -29,13 +30,24 @@ const cormorant = Cormorant_Garamond({
   style: ["normal", "italic"],
 });
 
+const DESCRIPTION =
+  "CU29 – בקבוקי מים מנחושת טהורה 99.9% בעבודת יד (500, 700 ו-950 מ״ל), טבעות נשיאה מסיליקון ושרוולי קירור. משלוח עד הבית בכל הארץ. Pure Flow. Pure Metal.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "CU29 | נחושת טהורה לחיים בריאים",
     template: "%s | CU29",
   },
-  description:
-    "CU29 – בקבוקי מים, כלי הגשה ותכשיטים מנחושת טהורה 99.9%. Pure Flow. Pure Metal.",
+  description: DESCRIPTION,
+  openGraph: {
+    type: "website",
+    siteName: "CU29",
+    locale: "he_IL",
+    title: "CU29 | בקבוקי נחושת טהורה 99.9%",
+    description: DESCRIPTION,
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -52,6 +64,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <WhatsAppFloat />
         <AccessibilityWidget />
         <MetaPixel />
+        {/* schema.org Organization (site-wide) */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdString(organizationJsonLd()) }}
+        />
       </body>
     </html>
   );

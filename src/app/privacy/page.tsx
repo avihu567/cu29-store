@@ -3,6 +3,7 @@ import LegalPage, { LegalSection } from "@/components/legal/LegalPage";
 import { TERMS_UPDATED, businessDetails, getSection } from "@/components/legal/terms-content";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/privacy" },
   title: "מדיניות פרטיות ואבטחת מידע",
   description:
     "מדיניות הפרטיות של CU29: איזה מידע נאסף ולמה, עוגיות ו-Meta Pixel, אי-שמירת פרטי אשראי, דיוור בהסכמה בלבד לפי חוק הספאם, והזכויות שלכם.",

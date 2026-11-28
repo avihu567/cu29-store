@@ -6,6 +6,7 @@ import { TERMS_UPDATED } from "@/components/legal/terms-content";
 import { BUSINESS } from "@/lib/business";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/cancel-order" },
   title: "ביטול עסקה",
   description:
     "טופס ביטול עסקה מקוון של CU29, לפי חוק הגנת הצרכן: מלאו את הפרטים וקבלו מספר אסמכתא מיד.",

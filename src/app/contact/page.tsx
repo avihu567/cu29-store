@@ -7,6 +7,7 @@ import { WHATSAPP_DISPLAY, whatsappLink } from "@/lib/products";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL, SUPPORT_EMAIL } from "@/lib/business";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/contact" },
   title: "צור קשר",
   description: "דברו עם CU29 בוואטסאפ, בטלפון או בטופס.",
 };
@@ -23,7 +24,7 @@ const faqs = [
   },
   {
     q: "אפשר להחזיר מוצר?",
-    a: "כן. ניתן להחליף מוצר תוך 14 ימי עסקים מיום קבלתו, ולבטל עסקה עד 14 ימים מיום קבלת המוצר, בתנאים המפורטים במדיניות ההחלפות, הביטולים וההחזרות.",
+    a: "כן. ניתן להחליף מוצר תוך 14 ימים מיום קבלתו, ולבטל עסקה עד 14 ימים מיום קבלת המוצר, בתנאים המפורטים במדיניות ההחלפות, הביטולים וההחזרות.",
     href: "/returns",
   },
 ];

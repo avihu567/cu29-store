@@ -6,6 +6,7 @@ import { ButtonLink, Container, Eyebrow, PageHero } from "@/components/ui";
 import { getLifestyleAlt, getLifestyleImage } from "@/lib/lifestyle";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/our-story" },
   title: "הסיפור שלנו",
   description: "הסיפור והחזון של CU29 – נחושת טהורה, עבודת יד ומסורת עתיקה.",
 };

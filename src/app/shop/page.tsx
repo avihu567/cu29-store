@@ -5,8 +5,9 @@ import { getLifestyleAlt, getLifestyleImage } from "@/lib/lifestyle";
 import { categories, products } from "@/lib/products";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/shop" },
   title: "חנות",
-  description: "בקבוקי נחושת, כלי הגשה ותכשיטים מנחושת טהורה 99.9%.",
+  description: "בקבוקי מים מנחושת טהורה 99.9% (500, 700 ו-950 מ״ל), טבעות נשיאה מסיליקון ושרוולי קירור.",
 };
 
 export default function ShopPage() {

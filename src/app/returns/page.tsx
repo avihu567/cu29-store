@@ -5,6 +5,7 @@ import { TERMS_UPDATED, getSection } from "@/components/legal/terms-content";
 import { BUSINESS } from "@/lib/business";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/returns" },
   title: "מדיניות ביטול עסקה, החזרות והחלפות",
   description:
     "ביטול עסקה תוך 14 יום לפי חוק הגנת הצרכן, דמי ביטול עד 5% או 100 ₪, זכות מורחבת ל-4 חודשים, תנאי היגיינה לכלי שתייה וטופס ביטול מקוון.",

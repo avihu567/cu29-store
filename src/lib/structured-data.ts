@@ -1,7 +1,9 @@
 // schema.org structured data (JSON-LD) for SEO.
+import { BUSINESS, INSTAGRAM_URL } from "./business";
 import { isPurchasable, type GalleryImage, type Product } from "./products";
 
-export const SITE_URL = "https://cu29ritual.com";
+/** The live, canonical origin (the bare domain redirects here). */
+export const SITE_URL = "https://www.cu29ritual.com";
 
 const cm = (value: number) => ({
   "@type": "QuantitativeValue",
@@ -14,7 +16,7 @@ const cm = (value: number) => ({
  * schema.org Product for a product page. Dimensions come from
  * product.dimensions: height → height; the round bottle's diameter → width
  * and depth; volume → additionalProperty.
- * No aggregateRating: reviews are still sample data.
+ * No aggregateRating yet (only a few reviews, supplied by the business).
  */
 export function productJsonLd(product: Product, gallery: GalleryImage[]) {
   const url = `${SITE_URL}/product/${product.slug}`;
@@ -60,6 +62,41 @@ export function productJsonLd(product: Product, gallery: GalleryImage[]) {
         availability: "https://schema.org/InStock",
       },
     }),
+  };
+}
+
+/** schema.org Organization (site-wide): the business behind CU29. */
+export function organizationJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": `${SITE_URL}/#organization`,
+    name: "CU29",
+    legalName: BUSINESS.legalName,
+    url: SITE_URL,
+    logo: `${SITE_URL}/brand/cu29-mark.png`,
+    email: BUSINESS.email,
+    telephone: "+972-50-307-7101",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "הגדוד השלישי 231",
+      addressLocality: "צפת",
+      addressCountry: "IL",
+    },
+    sameAs: [INSTAGRAM_URL],
+  };
+}
+
+/** schema.org FAQPage — only for Q&A that is visible on the same page. */
+export function faqJsonLd(items: { q: string; a: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((i) => ({
+      "@type": "Question",
+      name: i.q,
+      acceptedAnswer: { "@type": "Answer", text: i.a },
+    })),
   };
 }
 

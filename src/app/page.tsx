@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import BrandMark from "@/components/BrandMark";
 import LifestylePhoto from "@/components/LifestylePhoto";
@@ -6,6 +7,8 @@ import OrganicDivider from "@/components/OrganicDivider";
 import ProductArt from "@/components/ProductArt";
 import ProductCard from "@/components/ProductCard";
 import Reviews from "@/components/Reviews";
+import FaqSection from "@/components/FaqSection";
+import { buyerFaq } from "@/lib/faq";
 import { ButtonLink, Container, Eyebrow, SectionHeading } from "@/components/ui";
 import { getLifestyleAlt, getLifestyleImage } from "@/lib/lifestyle";
 import { products } from "@/lib/products";
@@ -24,6 +27,8 @@ const pillars = [
     text: "כל פריט מעוצב ומלוטש ביד. סימני העבודה הקטנים הם חלק מהיופי.",
   },
 ];
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   const featured = products.filter((p) => p.featured).slice(0, 4);
@@ -194,6 +199,9 @@ export default function Home() {
       </section>
 
       <Reviews />
+
+      {/* ───────── FAQ (also FAQPage schema) ───────── */}
+      <FaqSection items={buyerFaq()} intro="תשובות קצרות על החומר, השימוש, הניקוי, הגדלים והמשלוח." />
     </>
   );
 }

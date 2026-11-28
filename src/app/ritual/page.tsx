@@ -12,6 +12,7 @@ import { getGallery, getProductImages } from "@/lib/product-images";
 import { getProduct } from "@/lib/products";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/ritual" },
   title: "הטקס",
   description:
     "טמרה ג׳לה ותורת האיורוודה, כוחה האנטי־מיקרוביאלי של הנחושת הטהורה, איך לשמור על הברק הטבעי והוראות שימוש יומיומיות.",
