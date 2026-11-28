@@ -29,7 +29,10 @@
 
   /* Depth */
   --color-tobacco: #5c4033; /* hover for dark surfaces */
-  --color-tobacco-deep: #4a3226; /* announcement bar, footer, dark bands */
+  --color-tobacco-deep: #4a3226; /* dark bands (photo sections, admin header) */
+  --color-action: #2f5233; /* action buttons: deep green */
+  --color-action-hover: #24402a;
+  --color-bar: #e3b19d; /* announcement bar + footer (≈ Pantone 7415 C), dark text on it */
   --color-charcoal: #25282a; /* Pantone 426 C — ring swatch only */
   --color-terracotta: #9a3a06; /* Pantone 7516 C — ring swatch only */
 
@@ -95,24 +98,22 @@ p {
   letter-spacing: 0.01em;
 }
 
-/* ───────── Copper buttons: brushed copper, sweeping to #9E6348 on hover ───────── */
+/* ───────── Action buttons: deep green (#2F5233), slightly deeper on hover ─────────
+   (class name kept as .btn-copper so every existing action button picks it up) */
 .btn-copper {
-  background-color: var(--color-copper);
-  background-image: linear-gradient(115deg, #c08a70 0%, #b5785c 30%, #b5785c 48%, #9e6348 62%, #9e6348 100%);
-  background-size: 220% 100%;
-  background-position: 0% 50%;
+  background-color: var(--color-action);
   color: #ffffff;
   font-weight: 500;
-  box-shadow: var(--shadow-glow);
+  box-shadow: 0 16px 34px -16px rgb(47 82 51 / 0.55);
   transition:
-    background-position 0.7s ease,
+    background-color 0.3s ease,
     transform 0.35s ease,
     box-shadow 0.35s ease;
 }
 .btn-copper:hover {
-  background-position: 100% 50%;
+  background-color: var(--color-action-hover);
   transform: translateY(-2px);
-  box-shadow: 0 22px 44px -16px rgb(158 99 72 / 0.7);
+  box-shadow: 0 22px 44px -16px rgb(47 82 51 / 0.65);
 }
 .btn-copper:active {
   transform: translateY(0);
@@ -263,8 +264,7 @@ html.a11y-contrast {
   --color-copper-pale: #ffffff;
 }
 html.a11y-contrast .btn-copper {
-  background-image: none;
-  background-color: #6a361f;
+  background-color: #000000;
 }
 html.a11y-contrast .texture-stone,
 html.a11y-contrast .texture-clay,
