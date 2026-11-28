@@ -21,7 +21,7 @@ export default function ReviewCard({
   return (
     <figure className={`flex flex-col overflow-hidden rounded-3xl border border-hairline bg-white ${className}`}>
       {imageSrc && (
-        <div className="relative aspect-[4/5] w-full bg-white">
+        <div className="relative aspect-square w-full bg-white">
           <Image
             src={imageSrc}
             alt={`תמונה של ${r.name} עם ${label ?? "בקבוק הנחושת"}`}

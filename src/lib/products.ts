@@ -1,5 +1,5 @@
 import { RING_PRICE, RING_SLUG, SLEEVE_PRICE, SLEEVE_SLUG } from "./offers";
-import { RINGS_PAIR, ringImages, sleeveImages } from "./variant-images";
+import { RINGS_PAIR, SLEEVE_HERO, ringImages, sleeveImages } from "./variant-images";
 
 export type CategoryId = "bottles" | "vessels" | "cups" | "jewelry";
 
@@ -263,6 +263,7 @@ export const products: Product[] = [
     category: "bottles",
     imageDir: "/images/cooling-sleeve",
     gallery: [
+      SLEEVE_HERO,
       ...sleeveImages("700 מ״ל", "pink"),
       ...sleeveImages("700 מ״ל", "gray"),
       ...sleeveImages("500 מ״ל", "pink"),

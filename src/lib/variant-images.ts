@@ -68,6 +68,12 @@ export function sleeveImages(size: string | undefined, sleeveColor: string | und
   ]);
 }
 
+/** Main photo of the sleeve product: both colors side by side. */
+export const SLEEVE_HERO: GalleryImage = {
+  src: src("sleeves-hero.jpg"),
+  alt: "שרוולי קירור ממותגים של CU29 באפור כהה ובוורוד",
+};
+
 export const RINGS_PAIR: GalleryImage = {
   src: src("rings-pair.jpg"),
   alt: "שתי טבעות נשיאה מסיליקון של CU29: פחם וורוד עתיק",

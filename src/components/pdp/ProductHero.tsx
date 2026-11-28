@@ -22,7 +22,7 @@ import type { CartLine } from "@/lib/cart";
 import { WhatsAppIcon } from "../icons";
 import QuantitySelector from "../QuantitySelector";
 import Gallery from "./Gallery";
-import { bottleVariantImages, ringImages, sleeveImages } from "@/lib/variant-images";
+import { SLEEVE_HERO, bottleVariantImages, ringImages, sleeveImages } from "@/lib/variant-images";
 import NotifyForm from "./NotifyForm";
 import StarRating from "./StarRating";
 import {
@@ -59,6 +59,8 @@ export default function ProductHero({
   const [sleeveColor, setSleeveColor] = useState(SLEEVE_COLORS[0].id);
   // Which choice the shopper touched last, so the gallery opens on the matching photo.
   const [lastPicked, setLastPicked] = useState<"bottle" | "sleeve">("bottle");
+  // Sleeve page: opens on the main photo; after a size/color pick, on that variant.
+  const [optionPicked, setOptionPicked] = useState(false);
 
   const title = product.title ?? product.name;
   const price = product.price;
@@ -77,14 +79,19 @@ export default function ProductHero({
   const variantImages: GalleryImage[] = product.ringColors
     ? bottleVariantImages(product.size, color)
     : product.slug === SLEEVE_SLUG
-      ? sleeveImages(optSize, optColor)
+      ? [SLEEVE_HERO, ...sleeveImages(optSize, optColor)]
       : product.slug === "silicone-carry-ring"
         ? ringImages(optColor)
         : [];
   const sleevePreview = bumpActive ? sleeveImages(product.size, sleeveColor) : [];
   const leading = [...variantImages, ...sleevePreview];
   const galleryImages = [...leading, ...baseImages.filter((img) => !leading.some((l) => l.src === img.src))];
-  const galleryStart = bumpActive && lastPicked === "sleeve" ? variantImages.length : 0;
+  const galleryStart =
+    bumpActive && lastPicked === "sleeve"
+      ? variantImages.length
+      : product.slug === SLEEVE_SLUG && optionPicked
+        ? 1
+        : 0;
   const galleryKey = [product.slug, color, optSize, optColor, bumpActive ? sleeveColor : "", galleryStart].join("|");
 
   // What "add to cart" will add — priced with the same rules as the cart.
@@ -225,6 +232,7 @@ export default function ProductHero({
                       type="button"
                       onClick={() => {
                         setOptSize(size);
+                        setOptionPicked(true);
                         setLastPicked("bottle");
                       }}
                       aria-pressed={active}
@@ -256,6 +264,7 @@ export default function ProductHero({
                       type="button"
                       onClick={() => {
                         setOptColor(c.id);
+                        setOptionPicked(true);
                         setLastPicked("bottle");
                       }}
                       aria-pressed={active}
