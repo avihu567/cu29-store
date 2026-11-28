@@ -32,7 +32,11 @@ Notes:
 
 ## Typography
 
-- Hebrew-first, RTL. Current faces: **Rubik** (all Hebrew/Latin text, `font-sans`/`font-serif`) and **Cormorant Garamond** (`font-display`, only for the English brand line "Pure Flow. Pure Metal."). Do not add a third family; if the body face changes, change it in `layout.tsx` and the `@theme` tokens, site-wide.
+- Hebrew-first, RTL. **Brand standard pairing (loaded with `next/font/google` in `src/app/layout.tsx`):**
+  - **Frank Ruhl Libre** (400 / 500 / 700) — editorial display: `h1`, `h2`, section titles and pull-quotes (`blockquote`) only. Token `--font-heading`; applied by the element rule in `src/app/globals.css` with `letter-spacing: -0.015em`. Never enable discretionary ligatures (`dlig` joins Hebrew letters such as א+ל) and never use italic on Hebrew (no true italic exists — `font-synthesis: none` is set).
+  - **Rubik** (300 / 400 / 500 / 600) — everything else: body copy, product descriptions, `h3` and smaller headings, navigation, pills, prices, buttons, forms (`font-sans`; `font-serif` currently also maps to Rubik).
+  - **Cormorant Garamond** (`font-display`, Latin only) — the English brand line "Pure Flow. Pure Metal." and the `CU29` wordmark text, always `dir="ltr"` with light tracking.
+  - Do not add another family. To change a role, change it in `layout.tsx` and the `@theme` tokens, site-wide.
 - Set a clear scale (display / h2 / h3 / body / small) and keep it; Hebrew needs no letter-spacing on body text and only light tracking on headings.
 - Line length under ~70 Hebrew characters for body copy.
 - From frontend-design, avoid in **new** work: coloring/bolding a single word in a headline, ALL-CAPS or widely tracked eyebrow labels above every heading, `A · B · C` meta strings, arrows appended to button text, numbered 01/02/03 markers unless the content is truly a sequence (the evening → night → morning ritual *is* a sequence). Existing sections use some of these; don't add more, and remove them when you redesign that section.

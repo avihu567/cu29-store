@@ -51,6 +51,8 @@
   --font-serif: var(--font-rubik), system-ui, sans-serif;
   /* Accent only: the English brand line */
   --font-display: var(--font-cormorant), Georgia, serif;
+  /* Editorial Hebrew display: h1, h2 and pull-quotes (see the rule below) */
+  --font-heading: var(--font-frank), "Frank Ruhl Libre", Georgia, serif;
 
   /* Slightly irregular, hand-formed corners (used via rounded-[var(--radius-card)]) */
   --radius-card: 2.1rem 1.7rem 2.3rem 1.85rem / 1.85rem 2.25rem 1.7rem 2.1rem;
@@ -90,6 +92,18 @@ h3 {
 h1 {
   font-weight: 400;
   letter-spacing: 0.03em;
+}
+/* Editorial display face for main headings and pull-quotes. Unlayered, so it
+   wins over font-* utilities; .font-display (the English brand line) is a
+   class rule and still wins over this element rule. No discretionary
+   ligatures (they join Hebrew letters like א+ל) and no synthetic italic. */
+h1,
+h2,
+blockquote {
+  font-family: var(--font-heading);
+  letter-spacing: -0.015em;
+  font-variant-ligatures: common-ligatures no-discretionary-ligatures;
+  font-synthesis: none;
 }
 p {
   text-wrap: pretty;

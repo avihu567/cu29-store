@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Rubik } from "next/font/google";
+import { Cormorant_Garamond, Frank_Ruhl_Libre, Rubik } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
@@ -7,12 +7,18 @@ import AccessibilityWidget from "@/components/AccessibilityWidget";
 import MetaPixel from "@/components/analytics/MetaPixel";
 import "./globals.css";
 
-// Primary typeface for the whole site: soft, rounded, full Hebrew support,
-// with real weights for hierarchy (300 subtitles · 400 body · 500 headings).
+// Body & UI typeface: Rubik — body copy, descriptions, navigation, pills, buttons.
 const rubik = Rubik({
   variable: "--font-rubik",
   subsets: ["hebrew", "latin"],
   weight: ["300", "400", "500", "600"],
+});
+
+// Editorial display: Frank Ruhl Libre — h1, h2 and pull-quotes only.
+const frankRuhl = Frank_Ruhl_Libre({
+  variable: "--font-frank",
+  subsets: ["hebrew", "latin"],
+  weight: ["400", "500", "700"],
 });
 
 // Accent only: the English brand line "Pure Flow. Pure Metal." (font-display).
@@ -37,7 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="he"
       dir="rtl"
-      className={`${rubik.variable} ${cormorant.variable} h-full`}
+      className={`${rubik.variable} ${frankRuhl.variable} ${cormorant.variable} h-full`}
     >
       <body className="flex min-h-full flex-col font-sans">
         <Header />
