@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import AccessibilityWidget from "@/components/AccessibilityWidget";
+import CartDrawer from "@/components/CartDrawer";
 import MetaPixel from "@/components/analytics/MetaPixel";
 import "./globals.css";
 
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Footer />
         <WhatsAppFloat />
         <AccessibilityWidget />
+        <CartDrawer />
         <MetaPixel />
       </body>
     </html>

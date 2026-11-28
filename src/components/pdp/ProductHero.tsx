@@ -18,6 +18,7 @@ import {
 import { FREE_RING_VALUE, SLEEVE_BUMP_PRICE, SLEEVE_PRICE, SLEEVE_SLUG } from "@/lib/offers";
 import { buildOrderMessage, isBottle, pixelContents, priceCart } from "@/lib/pricing";
 import * as fpixel from "@/lib/fpixel";
+import { openCartDrawer } from "@/lib/cart-drawer";
 import type { CartLine } from "@/lib/cart";
 import { WhatsAppIcon } from "../icons";
 import QuantitySelector from "../QuantitySelector";
@@ -119,6 +120,7 @@ export default function ProductHero({
     pendingLines.forEach((line) => addToCart(line));
     fpixel.addToCart({ contents: pixelContents(pending), value: pending.subtotal, name: product.name });
     setAdded(true);
+    openCartDrawer();
   }
 
   /** Quick WhatsApp order = starting checkout for exactly these items. */
@@ -226,9 +228,9 @@ export default function ProductHero({
                         setLastPicked("bottle");
                       }}
                       aria-pressed={active}
-                      className={`min-w-24 rounded-full border px-5 py-2.5 text-sm transition-colors ${
+                      className={`min-w-24 rounded-full border px-5 py-2.5 text-sm transition-[color,background-color,border-color,box-shadow,translate,scale] duration-200 ease-out active:scale-[0.98] ${
                         active
-                          ? "border-ink bg-ink text-ivory"
+                          ? "border-action bg-action text-white"
                           : "border-line bg-paper/60 text-ink hover:-translate-y-0.5 hover:border-copper/60 hover:shadow-[var(--shadow-soft)]"
                       }`}
                     >
@@ -259,8 +261,8 @@ export default function ProductHero({
                       aria-pressed={active}
                       aria-label={c.name}
                       title={c.name}
-                      className={`flex h-11 w-11 items-center justify-center rounded-full border transition ${
-                        active ? "border-ink" : "border-transparent hover:border-stone-muted"
+                      className={`flex h-11 w-11 items-center justify-center rounded-full border transition-[border-color,box-shadow,scale] duration-200 ease-out active:scale-[0.94] ${
+                        active ? "border-action ring-4 ring-action/10" : "border-transparent hover:border-stone-muted"
                       }`}
                     >
                       <span className="h-8 w-8 rounded-full shadow-inner" style={{ backgroundColor: c.hex }} />
@@ -285,9 +287,9 @@ export default function ProductHero({
                       type="button"
                       onClick={() => selectSize(v)}
                       aria-pressed={active}
-                      className={`min-w-24 rounded-full border px-5 py-2.5 text-sm transition-colors ${
+                      className={`min-w-24 rounded-full border px-5 py-2.5 text-sm transition-[color,background-color,border-color,box-shadow,translate,scale] duration-200 ease-out active:scale-[0.98] ${
                         active
-                          ? "border-ink bg-ink text-ivory"
+                          ? "border-action bg-action text-white"
                           : "border-line bg-paper/60 text-ink hover:-translate-y-0.5 hover:border-copper/60 hover:shadow-[var(--shadow-soft)]"
                       }`}
                     >
@@ -334,8 +336,8 @@ export default function ProductHero({
                       aria-pressed={active}
                       aria-label={c.name}
                       title={c.name}
-                      className={`flex h-11 w-11 items-center justify-center rounded-full border transition ${
-                        active ? "border-ink" : "border-transparent hover:border-stone-muted"
+                      className={`flex h-11 w-11 items-center justify-center rounded-full border transition-[border-color,box-shadow,scale] duration-200 ease-out active:scale-[0.94] ${
+                        active ? "border-action ring-4 ring-action/10" : "border-transparent hover:border-stone-muted"
                       }`}
                     >
                       <span className="h-8 w-8 rounded-full shadow-inner" style={{ backgroundColor: c.hex }} />
@@ -392,8 +394,8 @@ export default function ProductHero({
                             aria-pressed={active}
                             aria-label={`שרוול ${c.name}`}
                             title={c.name}
-                            className={`flex h-10 w-10 items-center justify-center rounded-full border transition ${
-                              active ? "border-ink" : "border-transparent hover:border-stone-muted"
+                            className={`flex h-10 w-10 items-center justify-center rounded-full border transition-[border-color,box-shadow,scale] duration-200 ease-out active:scale-[0.94] ${
+                              active ? "border-action ring-4 ring-action/10" : "border-transparent hover:border-stone-muted"
                             }`}
                           >
                             <span className="h-7 w-7 rounded-full shadow-inner" style={{ backgroundColor: c.hex }} />
@@ -407,7 +409,14 @@ export default function ProductHero({
             </div>
           )}
 
-          <div ref={ctaRef} id="notify" className="mt-9 scroll-mt-40 space-y-3">
+          {purchasable && !product.isComingSoon && (
+            <p className="mt-8 flex items-center gap-2.5 text-sm text-ink">
+              <span className="status-dot" aria-hidden="true" />
+              במלאי · משלוח מהיר עד הבית
+            </p>
+          )}
+
+          <div ref={ctaRef} id="notify" className="mt-4 scroll-mt-40 space-y-3">
             {purchasable && price !== undefined ? (
               <>
                 <div className="flex gap-3">
@@ -415,7 +424,7 @@ export default function ProductHero({
                   <button
                     type="button"
                     onClick={add}
-                    className="btn-copper flex-1 rounded-full px-6 text-sm tracking-[0.08em]"
+                    className="btn-buy flex-1 rounded-full px-6 text-sm tracking-[0.08em]"
                   >
                     הוספה לסל · {formatPrice(pending.subtotal)}
                   </button>
@@ -511,7 +520,7 @@ export default function ProductHero({
               type="button"
               onClick={add}
               tabIndex={showBar ? 0 : -1}
-              className="btn-copper rounded-full px-5 py-3 text-sm"
+              className="btn-buy rounded-full px-5 py-3 text-sm"
             >
               {added ? "נוסף ✓" : "הוספה לסל"}
             </button>

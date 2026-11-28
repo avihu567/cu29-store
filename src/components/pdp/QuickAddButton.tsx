@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { addToCart } from "@/lib/cart";
 import * as fpixel from "@/lib/fpixel";
+import { openCartDrawer } from "@/lib/cart-drawer";
 
 export default function QuickAddButton({
   slug,
@@ -26,12 +27,13 @@ export default function QuickAddButton({
         addToCart({ slug, quantity: 1, color, size });
         fpixel.addToCart({ contents: [{ id: slug, quantity: 1, item_price: price }], value: price, name: label });
         setAdded(true);
+        openCartDrawer();
         setTimeout(() => setAdded(false), 1800);
       }}
       aria-label={`הוספה מהירה לסל: ${label}`}
       className={`w-full rounded-full border px-4 py-3 text-sm tracking-[0.06em] transition-all duration-300 ${
         added
-          ? "btn-copper border-transparent"
+          ? "btn-buy border-transparent"
           : "border-ink/20 bg-paper/60 text-ink hover:-translate-y-0.5 hover:border-copper/60 hover:text-copper-deep hover:shadow-[var(--shadow-soft)]"
       }`}
     >

@@ -54,6 +54,7 @@ export function SectionHeading({
 
 const buttonStyles = {
   primary: "btn-copper",
+  buy: "btn-buy",
   dark: "lift bg-tobacco-deep text-ivory hover:bg-tobacco",
   outline: "lift border border-ink/20 bg-paper/40 text-ink backdrop-blur-sm hover:border-copper/60 hover:bg-paper hover:text-copper-deep",
   light: "lift border border-ivory/35 bg-ivory/[0.06] text-ivory backdrop-blur-sm hover:border-copper-light/70 hover:bg-ivory/[0.12]",
