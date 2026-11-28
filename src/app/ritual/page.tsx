@@ -28,8 +28,8 @@ const chapters = [
 
 /**
  * Collection cards. Bottles show a real product photo; upcoming categories
- * show the branded placeholder until a photo is dropped into their folder
- * (public/images/categories/<folder>/).
+ * use the photo in public/images/categories/<folder>/, then the product photo
+ * in public/images/upcoming/<folder>/, then the branded placeholder.
  */
 const collection = [
   {
@@ -44,6 +44,7 @@ const collection = [
     title: "מיכלי מים",
     text: "פריטי נוי פונקציונליים למטבח ולחלל המגורים, המהווים את לב הבית ומאפשרים אגירת מים מטוהרים לכל בני המשפחה.",
     folder: "/images/categories/vessels",
+    fallbackFolder: "/images/upcoming/vessels",
     href: "/shop#vessels",
     tone: "bg-wood-light/70",
     comingSoon: true,
@@ -52,6 +53,7 @@ const collection = [
     title: "צמידי נחושת",
     text: "תכשיטי וולנס המיועדים לענידה יומיומית, ומאפשרים לגוף לספוג את תכונות המתכת העתיקה דרך מגע ישיר עם העור.",
     folder: "/images/categories/bracelets",
+    fallbackFolder: "/images/upcoming/bracelets",
     href: "/shop#jewelry",
     tone: "bg-copper-pale/70",
     comingSoon: true,
@@ -64,7 +66,9 @@ function collectionPhoto(c: (typeof collection)[number]): { src: string; alt: st
     const product = getProduct(c.productSlug);
     return product ? getGallery(product)[0] : undefined;
   }
-  const src = c.folder ? getProductImages(c.folder)[0] : undefined;
+  const src =
+    (c.folder ? getProductImages(c.folder)[0] : undefined) ??
+    ("fallbackFolder" in c && c.fallbackFolder ? getProductImages(c.fallbackFolder)[0] : undefined);
   return src ? { src, alt: c.title } : undefined;
 }
 
