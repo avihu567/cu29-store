@@ -2,7 +2,8 @@ import Link from "next/link";
 import BrandMark from "./BrandMark";
 import OrganicDivider from "./OrganicDivider";
 import { POLICY_LINKS } from "./legal/LegalPage";
-import { BUSINESS, MEDICAL_DISCLAIMER, SUPPORT_WHATSAPP_URL } from "@/lib/business";
+import { BUSINESS, INSTAGRAM_HANDLE, INSTAGRAM_URL, MEDICAL_DISCLAIMER, SUPPORT_WHATSAPP_URL } from "@/lib/business";
+import { InstagramIcon } from "./icons";
 import { categories } from "@/lib/products";
 
 const columns = [
@@ -61,6 +62,16 @@ export default function Footer() {
             </li>
             <li>{BUSINESS.hours}</li>
           </ul>
+          <a
+            href={INSTAGRAM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="CU29 באינסטגרם (נפתח בחלון חדש)"
+            className="inline-flex items-center gap-2 text-sm font-medium text-ink transition-colors hover:text-copper-dark"
+          >
+            <InstagramIcon className="h-5 w-5" />
+            <span dir="ltr">{INSTAGRAM_HANDLE}</span>
+          </a>
         </div>
 
         {columns.map((col) => (

@@ -4,7 +4,7 @@ import ContactForm from "@/components/ContactForm";
 import { WhatsAppIcon } from "@/components/icons";
 import { Container, PageHero } from "@/components/ui";
 import { WHATSAPP_DISPLAY, whatsappLink } from "@/lib/products";
-import { SUPPORT_EMAIL } from "@/lib/business";
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL, SUPPORT_EMAIL } from "@/lib/business";
 
 export const metadata: Metadata = {
   title: "צור קשר",
@@ -65,6 +65,14 @@ export default function ContactPage() {
               <dt className="text-xs tracking-[0.2em] text-copper">אימייל</dt>
               <dd className="mt-1 text-ink">
                 <a href={`mailto:${SUPPORT_EMAIL}`} dir="ltr" className="hover:text-copper-deep">{SUPPORT_EMAIL}</a>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs tracking-[0.2em] text-copper">אינסטגרם</dt>
+              <dd className="mt-1 text-ink">
+                <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" dir="ltr" className="hover:text-copper-deep">
+                  {INSTAGRAM_HANDLE}
+                </a>
               </dd>
             </div>
             <div>

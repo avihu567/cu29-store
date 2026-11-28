@@ -16,6 +16,8 @@ export const BUSINESS = {
 } as const;
 
 export const SUPPORT_EMAIL = BUSINESS.email;
+export const INSTAGRAM_URL = "https://www.instagram.com/cu29_ritual/";
+export const INSTAGRAM_HANDLE = "@cu29_ritual";
 export const SUPPORT_WHATSAPP_URL = `https://wa.me/${BUSINESS.phoneIntl}`;
 
 /** One-line business identification (footer, emails). */
