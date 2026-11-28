@@ -33,6 +33,7 @@
   --color-tobacco-deep: #4a3226; /* dark bands (photo sections, admin header) */
   --color-action: #2f5233; /* action buttons: deep green */
   --color-action-hover: #24402a;
+  --color-heading: #2f5233; /* headings: deep green */
   --color-bar: #e3b19d; /* announcement bar + footer (≈ Pantone 7415 C), dark text on it */
   --color-charcoal: #25282a; /* Pantone 426 C — ring swatch only */
   --color-terracotta: #9a3a06; /* Pantone 7516 C — ring swatch only */
@@ -71,6 +72,11 @@
 body {
   font-weight: 400;
   letter-spacing: 0.005em;
+}
+/* Headings set in the text color (text-ink) are deep green; headings on dark
+   bands keep their light color. Unlayered + more specific, so it wins. */
+:is(h1, h2, h3, h4).text-ink {
+  color: var(--color-heading);
 }
 h1,
 h2,
@@ -249,6 +255,7 @@ body {
 /* High contrast: darker text, white surfaces, stronger lines and copper */
 html.a11y-contrast {
   --color-ink: #000000;
+  --color-heading: #000000;
   --color-stone: #1f1712;
   --color-stone-muted: #5c4033;
   --color-tobacco-deep: #000000;
