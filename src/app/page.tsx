@@ -64,12 +64,8 @@ export default function Home() {
               ממלאים בערב, שותים בבוקר: טקס יומי פשוט בהשראת חוכמה איורוודית עתיקה.
             </p>
 
-            <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-copper-pale/60 px-3.5 py-1 text-sm text-copper-dark ring-1 ring-copper/20 sm:mt-6">
-              <span aria-hidden="true">🎁</span>
-              טבעת נשיאה במתנה
-            </p>
 
-            <div className="mt-4 flex flex-wrap gap-3 sm:mt-10">
+            <div className="mt-5 flex flex-wrap gap-3 sm:mt-10">
               <ButtonLink href="/shop#bottles" className="w-full sm:w-auto">
                 לבחירת בקבוק • החל מ-{formatPrice(fromPrice)}
               </ButtonLink>
