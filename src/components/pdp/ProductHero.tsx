@@ -1,7 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import type { Review } from "@/lib/reviews";
 import { addToCart } from "@/lib/cart";
 import {
   RING_COLORS,
@@ -23,6 +25,7 @@ import { WhatsAppIcon } from "../icons";
 import QuantitySelector from "../QuantitySelector";
 import Gallery from "./Gallery";
 import { SLEEVE_HERO, bottleVariantImages, ringImages, sleeveImages } from "@/lib/variant-images";
+import MiniCart from "./MiniCart";
 import NotifyForm from "./NotifyForm";
 import StarRating from "./StarRating";
 import {
@@ -37,6 +40,8 @@ interface Props {
   imagesBySlug: Record<string, GalleryImage[]>;
   categoryName: string;
   rating: { average: number; count: number };
+  /** Bottle reviews that have a customer photo (resolved on the server). */
+  reviewSnippets?: { review: Review; imageSrc: string }[];
 }
 
 export default function ProductHero({
@@ -45,12 +50,16 @@ export default function ProductHero({
   imagesBySlug,
   categoryName,
   rating,
+  reviewSnippets = [],
 }: Props) {
   const [slug, setSlug] = useState(initialSlug);
   const product = variants.find((v) => v.slug === slug) ?? variants[0];
   const [color, setColor] = useState<RingColorId | undefined>(product.ringColors?.[0]);
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
+  const [miniCartOpen, setMiniCartOpen] = useState(false);
+  // Snapshot of what the last click added, shown in the mini-cart.
+  const [lastAdded, setLastAdded] = useState(() => priceCart([]));
   // Accessory options (sleeve size/color, ring color)
   const [optSize, setOptSize] = useState<string | undefined>(product.sizeOptions?.[0]);
   const [optColor, setOptColor] = useState<string | undefined>(product.colorOptions?.[0]?.id);
@@ -126,6 +135,8 @@ export default function ProductHero({
     pendingLines.forEach((line) => addToCart(line));
     fpixel.addToCart({ contents: pixelContents(pending), value: pending.subtotal, name: product.name });
     setAdded(true);
+    setLastAdded(pending);
+    setMiniCartOpen(true);
   }
 
   /** Quick WhatsApp order = starting checkout for exactly these items. */
@@ -143,20 +154,24 @@ export default function ProductHero({
     });
   }, [product.slug, product.name, product.price, purchasable]);
 
-  // Sticky mobile buy bar: shown once the main CTA scrolls out above the viewport.
+  // Sticky mobile buy bar: visible from page load; hidden only while the
+  // main buy button itself is on screen (no two identical buttons at once).
   const ctaRef = useRef<HTMLDivElement>(null);
-  const [showBar, setShowBar] = useState(false);
+  const [showBar, setShowBar] = useState(true);
   useEffect(() => {
     const el = ctaRef.current;
     if (!el) return;
-    const io = new IntersectionObserver(([entry]) =>
-      setShowBar(!entry.isIntersecting && entry.boundingClientRect.top < 0),
-    );
+    const io = new IntersectionObserver(([entry]) => setShowBar(!entry.isIntersecting));
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
   const message = buildOrderMessage(pending);
+
+  // Review for the selected size first, else any review with a photo.
+  const sizeNumber = product.size?.match(/\d+/)?.[0];
+  const snippet =
+    reviewSnippets.find((s) => s.review.variant?.match(/\d+/)?.[0] === sizeNumber) ?? reviewSnippets[0];
 
   return (
     <section id="buy" className="scroll-mt-32">
@@ -431,6 +446,22 @@ export default function ProductHero({
                     הוספה לסל · {formatPrice(pending.subtotal)}
                   </button>
                 </div>
+                <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-xs text-stone">
+                  <Link href="/returns" className="underline-offset-4 hover:text-copper-deep hover:underline">
+                    החזרה תוך 14 יום
+                  </Link>
+                  <span aria-hidden="true">•</span>
+                  <span>תשלום מאובטח</span>
+                  <span aria-hidden="true">•</span>
+                  <a
+                    href={whatsappLink("שלום, יש לי שאלה על בקבוקי הנחושת")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline-offset-4 hover:text-copper-deep hover:underline"
+                  >
+                    שירות בוואטסאפ
+                  </a>
+                </p>
                 <a
                   href={whatsappLink(message)}
                   target="_blank"
@@ -446,17 +477,6 @@ export default function ProductHero({
               <NotifyForm productName={product.name} productSlug={product.slug} />
             )}
 
-            {added && (
-              <p role="status" className="flex items-center justify-between rounded-2xl bg-wood-light/60 px-5 py-3 text-sm text-ink">
-                נוסף לסל: {product.name}
-                {ring && ` · ${ring.name}`}
-                {accessoryColor && ` · ${accessoryColor.name}`}
-                {bumpActive && " + שרוול קירור"}
-                <Link href="/cart" className="text-copper-deep underline underline-offset-4">
-                  לסל ולתשלום ←
-                </Link>
-              </p>
-            )}
           </div>
 
           {/* Shipping summary, linked to the shipping policy */}
@@ -470,6 +490,32 @@ export default function ProductHero({
               משלוח חינם מעל ₪{FREE_SHIPPING_THRESHOLD}
             </Link>
           </p>
+          )}
+
+          {purchasable && snippet && (
+            <figure className="mt-6 flex gap-4 rounded-2xl border border-hairline bg-white p-3.5">
+              <div className="relative aspect-square w-20 shrink-0 overflow-hidden rounded-xl sm:w-24">
+                <Image
+                  src={snippet.imageSrc}
+                  alt={`תמונה של ${snippet.review.name} עם בקבוק הנחושת`}
+                  fill
+                  sizes="96px"
+                  className="object-cover"
+                />
+              </div>
+              <div className="min-w-0 flex-1">
+                <StarRating value={snippet.review.rating} className="h-3.5 w-3.5" />
+                <blockquote className="mt-1.5 line-clamp-3 text-sm leading-6 text-ink">״{snippet.review.text}״</blockquote>
+                <figcaption className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-stone">
+                  <span>
+                    {snippet.review.name}, {snippet.review.city}
+                  </span>
+                  <a href="#reviews" className="text-copper-deep underline underline-offset-4">
+                    לכל הביקורות
+                  </a>
+                </figcaption>
+              </div>
+            </figure>
           )}
 
           <div className="mt-8 divide-y divide-line/70 rounded-[var(--radius-card)] bg-paper/70 px-6 ring-1 ring-line/60">
@@ -503,6 +549,7 @@ export default function ProductHero({
       {/* Sticky mobile buy bar */}
       {purchasable && price !== undefined && (
         <div
+          id="buy-bar"
           className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-ivory/95 py-3 pe-4 ps-24 backdrop-blur transition-transform duration-300 lg:hidden ${
             showBar ? "translate-y-0" : "translate-y-full"
           }`}
@@ -529,6 +576,7 @@ export default function ProductHero({
           </div>
         </div>
       )}
+      <MiniCart open={miniCartOpen} added={lastAdded} onClose={() => setMiniCartOpen(false)} />
     </section>
   );
 }

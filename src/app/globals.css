@@ -315,3 +315,11 @@ html.a11y-no-motion *::after {
     display: none !important;
   }
 }
+
+/* Product pages: the mobile buy bar is fixed to the bottom, so keep the
+   end of the footer clear of it. */
+@media (max-width: 1023.98px) {
+  body:has(#buy-bar) footer {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+}

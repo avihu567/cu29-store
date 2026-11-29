@@ -11,7 +11,7 @@ import FaqSection from "@/components/FaqSection";
 import { buyerFaq } from "@/lib/faq";
 import { ButtonLink, Container, Eyebrow, SectionHeading } from "@/components/ui";
 import { getLifestyleAlt, getLifestyleImage } from "@/lib/lifestyle";
-import { products } from "@/lib/products";
+import { formatPrice, isPurchasable, products } from "@/lib/products";
 
 const pillars = [
   {
@@ -31,9 +31,12 @@ const pillars = [
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
-  const featured = products.filter((p) => p.featured).slice(0, 4);
+  // Only what can be bought today: the three bottles first, then the sleeve.
+  const featured = products.filter(isPurchasable).slice(0, 4);
+  const fromPrice = Math.min(
+    ...products.filter((p) => p.ringColors && isPurchasable(p) && p.price !== undefined).map((p) => p.price as number),
+  );
   const heroPhoto = getLifestyleImage("hero");
-  const heroDetailPhoto = getLifestyleImage("hero-2");
   const philosophyPhoto = getLifestyleImage("philosophy");
   const bannerPhoto = getLifestyleImage("banner");
 
@@ -41,11 +44,11 @@ export default function Home() {
     <>
       {/* ───────── Hero: clean, airy, editorial ───────── */}
       <section className="overflow-hidden">
-        <Container className="grid items-center gap-14 pb-20 pt-8 sm:pt-12 lg:min-h-[min(86vh,50rem)] lg:grid-cols-[1fr_1.1fr] lg:gap-20 lg:pb-24 lg:pt-6">
+        <Container className="grid items-center gap-4 pb-16 pt-3 sm:gap-14 sm:pb-20 sm:pt-12 lg:min-h-[min(86vh,50rem)] lg:grid-cols-[1fr_1.1fr] lg:gap-20 lg:pb-24 lg:pt-6">
           {/* copy (right side in RTL) */}
           <div className="order-2 max-w-xl lg:order-1">
             <h1
-              className="font-display text-[3.5rem] leading-[0.95] text-ink sm:text-[5rem] lg:text-[6.25rem]"
+              className="font-display text-[2.6rem] leading-[0.95] text-ink sm:text-[5rem] lg:text-[6.25rem]"
               dir="ltr"
               style={{ textAlign: "right" }}
             >
@@ -54,27 +57,36 @@ export default function Home() {
               <span className="text-copper-glow">Pure Metal.</span>
             </h1>
 
-            <p className="text-subtle mt-8 max-w-md text-lg leading-9 text-ink/70">
-              הזמנה לעצור, לנשום ולהתחבר מחדש לקצב הטבעי של הגוף. בקבוקים, מיכלי
-              מים, כוסות וצמידים מנחושת טהורה, בהשראת חוכמה עתיקה.
+            <p className="mt-3 text-lg leading-7 text-ink sm:mt-8 sm:text-xl">
+              בקבוקי מים מנחושת טהורה 99.9%, בעבודת יד.
+            </p>
+            <p className="text-subtle mt-4 hidden max-w-md text-lg leading-9 text-ink/70 sm:block">
+              ממלאים בערב, שותים בבוקר: טקס יומי פשוט בהשראת חוכמה איורוודית עתיקה.
             </p>
 
-            <div className="mt-10 flex flex-wrap gap-3">
-              <ButtonLink href="/shop">לקולקציה</ButtonLink>
-              <ButtonLink href="/ritual" variant="outline">
+            <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-copper-pale/60 px-3.5 py-1 text-sm text-copper-dark ring-1 ring-copper/20 sm:mt-6">
+              <span aria-hidden="true">🎁</span>
+              טבעת נשיאה במתנה
+            </p>
+
+            <div className="mt-4 flex flex-wrap gap-3 sm:mt-10">
+              <ButtonLink href="/shop#bottles" className="w-full sm:w-auto">
+                לבחירת בקבוק • החל מ-{formatPrice(fromPrice)}
+              </ButtonLink>
+              <ButtonLink href="/ritual" variant="outline" className="w-full sm:w-auto">
                 גלו את הטקס
               </ButtonLink>
             </div>
           </div>
 
           {/* image composition (left side in RTL) */}
-          <div className="relative order-1 mx-auto w-full max-w-[19rem] sm:max-w-sm lg:order-2 lg:max-w-none">
+          <div className="relative order-1 mx-auto w-fit sm:w-full sm:max-w-sm lg:order-2 lg:max-w-none">
             {/* soft sand shape behind the photo */}
             <div
               className="absolute -inset-4 -z-10 translate-x-[-4%] translate-y-[5%] bg-cream sm:-inset-6"
               style={{ borderRadius: "46% 54% 42% 58% / 52% 44% 56% 48%" }}
             />
-            <div className="relative aspect-[4/5] overflow-hidden bg-cream shadow-[var(--shadow-lift)]" style={{ borderRadius: "var(--radius-organic)" }}>
+            <div className="relative aspect-[4/5] h-[30svh] overflow-hidden bg-cream shadow-[var(--shadow-lift)] sm:h-auto" style={{ borderRadius: "var(--radius-organic)" }}>
               {heroPhoto ? (
                 <LifestylePhoto
                   src={heroPhoto}
@@ -90,11 +102,6 @@ export default function Home() {
               )}
             </div>
 
-            {heroDetailPhoto && (
-              <div className="absolute -bottom-10 -start-4 aspect-square w-36 overflow-hidden rounded-[1.75rem] border-[6px] border-white shadow-[var(--shadow-lift)] sm:-start-10 sm:w-48">
-                <LifestylePhoto src={heroDetailPhoto} alt={getLifestyleAlt("hero-2")} sizes="12rem" tint={false} />
-              </div>
-            )}
 
           </div>
         </Container>

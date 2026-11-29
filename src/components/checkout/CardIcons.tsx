@@ -53,6 +53,21 @@ export function CardIcons() {
   );
 }
 
+/** PayPal also takes cards as a guest, so say it plainly next to the card brands. */
+export const ANY_CARD_TEXT = "אפשר לשלם בכל כרטיס אשראי, גם בלי חשבון PayPal";
+
+export function AnyCardNote({ className = "" }: { className?: string }) {
+  return (
+    <p className={`flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 text-center text-sm text-ink ${className}`}>
+      <span>{ANY_CARD_TEXT}</span>
+      <span className="flex items-center gap-1.5" dir="ltr">
+        <VisaIcon />
+        <MastercardIcon />
+      </span>
+    </p>
+  );
+}
+
 export function PayPalWordmark() {
   return (
     <svg viewBox="0 0 64 18" className="h-[18px] w-16 shrink-0" role="img" aria-label="PayPal" direction="ltr">

@@ -14,7 +14,8 @@ import {
 import * as fpixel from "@/lib/fpixel";
 import { pixelContents, priceCart, resolveGiftSleeve } from "@/lib/pricing";
 import { ButtonLink } from "../ui";
-import { LockIcon } from "./CardIcons";
+import { AnyCardNote, LockIcon, PayPalWordmark } from "./CardIcons";
+import { WhatsAppIcon } from "../icons";
 import OrderConfirmation, { type ConfirmedOrder } from "./OrderConfirmation";
 import OrderSummary from "./OrderSummary";
 import PaymentStep from "./PaymentStep";
@@ -163,7 +164,9 @@ export default function CheckoutView({
   const unlocked = step === "payment";
 
   return (
-    <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_1.45fr] lg:gap-12">
+    <>
+    <AnyCardNote className="mt-6 rounded-2xl bg-paper/80 px-4 py-3 ring-1 ring-line/60" />
+    <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1.45fr] lg:gap-12">
       {/* Order summary first: top on mobile, first (right) column on desktop */}
       <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
         <OrderSummary cart={cart} gift={gift} images={images} />
@@ -240,13 +243,33 @@ export default function CheckoutView({
               />
             </div>
           ) : (
-            <p className="mt-4 flex items-center gap-2 text-sm text-stone">
-              <LockIcon className="h-4 w-4 shrink-0" />
-              יש למלא את כל פרטי המשלוח כדי להמשיך לתשלום
-            </p>
+            // Preview of the payment options, so they are known before filling the form.
+            <div className="mt-5 space-y-3">
+              <ul className="space-y-2.5" aria-label="אמצעי התשלום באתר">
+                <li className="flex items-center gap-3 rounded-2xl border border-line/70 bg-white/70 px-4 py-3.5">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[15px] text-ink">PayPal או כרטיס אשראי</span>
+                    <span className="block text-xs leading-5 text-stone">גם בלי חשבון PayPal – משלמים ישירות בכרטיס</span>
+                  </span>
+                  <PayPalWordmark />
+                </li>
+                <li className="flex items-center gap-3 rounded-2xl border border-line/70 bg-white/70 px-4 py-3.5">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[15px] text-ink">הזמנה בוואטסאפ</span>
+                    <span className="block text-xs leading-5 text-stone">נציג יחזור אליכם לתיאום תשלום ומשלוח</span>
+                  </span>
+                  <WhatsAppIcon className="h-5 w-5 shrink-0 text-[#25D366]" />
+                </li>
+              </ul>
+              <p className="flex items-center gap-2 text-sm text-stone">
+                <LockIcon className="h-4 w-4 shrink-0" />
+                כפתורי התשלום ייפתחו אחרי מילוי פרטי המשלוח
+              </p>
+            </div>
           )}
         </section>
       </div>
     </div>
+    </>
   );
 }

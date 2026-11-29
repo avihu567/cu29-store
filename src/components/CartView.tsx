@@ -6,19 +6,19 @@ import { lineKey, setGiftSleevePick, setQuantity, useCart, useGiftSleevePick } f
 import { formatPrice, getProduct, SLEEVE_COLORS, whatsappLink } from "@/lib/products";
 import {
   FREE_RING_VALUE,
-  GIFT_SLEEVE_THRESHOLD,
   SLEEVE_BUMP_PRICE,
   SLEEVE_PRICE,
   SLEEVE_SLUG,
 } from "@/lib/offers";
 import { buildOrderMessage, lineOptions, pixelContents, priceCart, resolveGiftSleeve } from "@/lib/pricing";
 import * as fpixel from "@/lib/fpixel";
-import { FREE_SHIPPING_THRESHOLD } from "@/lib/shipping";
 import { WhatsAppIcon } from "./icons";
 import ProductArt from "./ProductArt";
 import ProductImage from "./ProductImage";
 import { lineImage, sleeveImages } from "@/lib/variant-images";
 import QuantitySelector from "./QuantitySelector";
+import ShippingProgress from "./ShippingProgress";
+import { AnyCardNote } from "./checkout/CardIcons";
 import { ButtonLink } from "./ui";
 
 export default function CartView({
@@ -86,9 +86,6 @@ export default function CartView({
   }
 
   // Progress bar: 0 → tier 2 (₪310), with a marker at tier 1 (₪250).
-  const progress = Math.min(100, (cart.subtotal / GIFT_SLEEVE_THRESHOLD) * 100);
-  const tier1At = (FREE_SHIPPING_THRESHOLD / GIFT_SLEEVE_THRESHOLD) * 100;
-  const freeShipping = cart.toFreeShipping === 0;
 
   return (
     <div className="mt-10 grid gap-12 lg:grid-cols-[1.6fr_1fr]">
@@ -261,42 +258,7 @@ export default function CartView({
           )}
         </dl>
 
-        {/* Two-tier progress: free shipping (₪250) → free sleeve (₪310) */}
-        <div className="space-y-3">
-          <p className="text-sm text-copper-dark">
-            {!freeShipping
-              ? `נותרו לך ${formatPrice(cart.toFreeShipping)} למשלוח חינם`
-              : !cart.giftSleeveUnlocked
-                ? `✓ משלוח חינם · נותרו לך ${formatPrice(cart.toGiftSleeve)} לשרוול קירור במתנה`
-                : "✓ משלוח חינם ושרוול קירור במתנה!"}
-          </p>
-          <div
-            className="relative h-2 rounded-full bg-sand"
-            role="progressbar"
-            aria-label="התקדמות להטבות: משלוח חינם ושרוול קירור במתנה"
-            aria-valuemin={0}
-            aria-valuemax={GIFT_SLEEVE_THRESHOLD}
-            aria-valuenow={Math.min(cart.subtotal, GIFT_SLEEVE_THRESHOLD)}
-          >
-            <div
-              className="h-full rounded-full bg-copper transition-all duration-500"
-              style={{ width: `${progress}%` }}
-            />
-            <span
-              className={`absolute top-1/2 h-3.5 w-3.5 -translate-y-1/2 translate-x-1/2 rounded-full border-2 border-cream ${freeShipping ? "bg-copper" : "bg-stone-muted"}`}
-              style={{ insetInlineStart: `${tier1At}%` }}
-              aria-hidden="true"
-            />
-          </div>
-          <ul className="grid grid-cols-2 gap-2 text-xs">
-            <li className={freeShipping ? "text-copper-deep" : "text-stone"}>
-              {freeShipping ? "✓ " : ""}משלוח חינם בקנייה מעל {FREE_SHIPPING_THRESHOLD} ₪
-            </li>
-            <li className={`text-end ${cart.giftSleeveUnlocked ? "text-copper-deep" : "text-stone"}`}>
-              {cart.giftSleeveUnlocked ? "✓ " : ""}שרוול קירור במתנה בקנייה מעל {GIFT_SLEEVE_THRESHOLD} ₪
-            </li>
-          </ul>
-        </div>
+        <ShippingProgress cart={cart} />
 
         <div className="flex justify-between font-serif text-xl">
           <span>סה״כ</span>
@@ -311,7 +273,7 @@ export default function CartView({
           המשך לתשלום
           <span aria-hidden="true">←</span>
         </Link>
-        <p className="text-center text-xs text-stone">PayPal · כרטיס אשראי · תשלום מאובטח</p>
+        <AnyCardNote />
 
         <p className="flex items-center gap-3 pt-2 text-xs text-stone before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
           או הזמנה מהירה בוואטסאפ

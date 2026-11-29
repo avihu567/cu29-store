@@ -7,7 +7,7 @@ import * as fpixel from "@/lib/fpixel";
 import { buildOrderMessage, type GiftSleeveChoice, type PricedCart } from "@/lib/pricing";
 import { formatPrice, whatsappLink } from "@/lib/products";
 import { WhatsAppIcon } from "../icons";
-import { CardIcons, LockIcon, PayPalWordmark } from "./CardIcons";
+import { ANY_CARD_TEXT, CardIcons, LockIcon, MastercardIcon, PayPalWordmark, VisaIcon } from "./CardIcons";
 import PayPalCheckout, { type PaidOrder } from "./PayPalCheckout";
 
 type Method = "paypal" | "card";
@@ -92,13 +92,27 @@ export default function PaymentStep({
 
   return (
     <div className="space-y-6">
-      {/* Payment method */}
+      {/* Payment method. Without HYP there is no choice to make: PayPal only
+          (it takes any card as a guest), so no dead-end "coming soon" option. */}
+      {!hypEnabled ? (
+        <div className="flex items-center gap-3.5 rounded-2xl border border-copper bg-white px-4 py-4 ring-1 ring-copper/40 sm:px-5">
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] text-ink">PayPal או כרטיס אשראי</span>
+            <span className="block text-xs leading-5 text-stone">{ANY_CARD_TEXT}</span>
+            <span className="mt-1.5 flex items-center gap-1.5" dir="ltr">
+              <VisaIcon />
+              <MastercardIcon />
+            </span>
+          </span>
+          <PayPalWordmark />
+        </div>
+      ) : (
       <div role="radiogroup" aria-label="אמצעי תשלום" className="space-y-3">
         <button type="button" role="radio" aria-checked={method === "paypal"} onClick={() => setMethod("paypal")} className={option("paypal")}>
           <span className={dot("paypal")}>{method === "paypal" && <span className="h-2.5 w-2.5 rounded-full bg-copper" />}</span>
           <span className="min-w-0 flex-1">
             <span className="block text-[15px] text-ink">PayPal</span>
-            <span className="block text-xs leading-5 text-stone">חשבון PayPal או כרטיס אשראי דרך PayPal</span>
+            <span className="block text-xs leading-5 text-stone">{ANY_CARD_TEXT}</span>
           </span>
           <PayPalWordmark />
         </button>
@@ -114,6 +128,7 @@ export default function PaymentStep({
           <LockIcon className="h-5 w-5 shrink-0 text-stone" />
         </button>
       </div>
+      )}
 
       {/* Consent — required before any payment */}
       <fieldset className="space-y-3 rounded-2xl bg-paper/70 px-4 py-4 text-sm leading-6 sm:px-5">
@@ -231,6 +246,24 @@ export default function PaymentStep({
             </div>
           </div>
         ))}
+
+      {method === "paypal" && (
+        <>
+          <p className="flex items-center gap-3 text-xs text-stone before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
+            או
+          </p>
+          <a
+            href={whatsappLink(message)}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={onWhatsApp}
+            className="lift flex w-full items-center justify-center gap-2 rounded-full border border-line bg-white px-5 py-3.5 text-sm text-ink hover:border-[#25D366]/60"
+          >
+            <WhatsAppIcon className="h-5 w-5 text-[#25D366]" />
+            השלמת הזמנה בוואטסאפ
+          </a>
+        </>
+      )}
 
       <p className="flex items-center justify-center gap-1.5 text-center text-xs text-stone">
         <LockIcon className="h-3.5 w-3.5" />

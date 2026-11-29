@@ -14,6 +14,7 @@ import RitualStory from "@/components/pdp/RitualStory";
 import { getGallery } from "@/lib/product-images";
 import { getCategory, getProduct, getSizeVariants, products } from "@/lib/products";
 import { ratingSummary, reviewsFor } from "@/lib/reviews";
+import { reviewImageSrc } from "@/lib/review-images";
 import { jsonLdString, productJsonLd } from "@/lib/structured-data";
 
 export function generateStaticParams() {
@@ -94,6 +95,14 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
         imagesBySlug={imagesBySlug}
         categoryName={category.name}
         rating={ratingSummary(reviewsFor(product.category))}
+        reviewSnippets={
+          product.ringColors
+            ? reviewsFor(product.category).flatMap((review) => {
+                const imageSrc = reviewImageSrc(review.image);
+                return imageSrc ? [{ review, imageSrc }] : [];
+              })
+            : []
+        }
       />
       {!product.accessory && <BenefitsGrid category={product.category} />}
       <RitualStory />
