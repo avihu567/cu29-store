@@ -76,7 +76,7 @@ export function organizationJsonLd() {
     url: SITE_URL,
     logo: `${SITE_URL}/brand/cu29-mark.png`,
     email: BUSINESS.email,
-    telephone: "+972-50-307-7101",
+    telephone: "+972-50-889-8101",
     address: {
       "@type": "PostalAddress",
       streetAddress: "הגדוד השלישי 231",

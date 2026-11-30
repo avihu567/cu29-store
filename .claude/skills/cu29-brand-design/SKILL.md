@@ -72,7 +72,7 @@ Everything around that one element stays quiet: generous whitespace on `#FBF9F7`
 ## Hard constraints (never break while designing)
 
 - Legal pages text (`src/components/legal/terms-content.tsx`, accessibility, privacy, returns, cancel-order) is not reworded for style — formatting only.
-- Business details come from `src/lib/business.ts`; WhatsApp ordering number stays 050-889-8101; legal/footer phone 050-307-7101.
+- Business details come from `src/lib/business.ts`; One phone and WhatsApp number everywhere: 050-889-8101.
 - Don't break: checkout + PayPal, Supabase orders/inventory/waitlist, Resend emails, Meta Pixel events, admin, cart pricing rules (`src/lib/pricing.ts`), the accessibility widget.
 - Never edit, crop or recolor the user's product photos; copy them into `public/` with ASCII names.
 

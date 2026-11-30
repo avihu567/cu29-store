@@ -8,8 +8,8 @@ export const BUSINESS = {
   id: "318464187",
   address: "הגדוד השלישי 231, צפת",
   email: "support@cu29ritual.com",
-  phone: "050-307-7101",
-  phoneIntl: "972503077101",
+  phone: "050-889-8101",
+  phoneIntl: "972508898101",
   /** The one WhatsApp number for orders and support. */
   whatsapp: "050-889-8101",
   whatsappIntl: "972508898101",
