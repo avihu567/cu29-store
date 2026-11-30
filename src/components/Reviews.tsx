@@ -3,6 +3,7 @@ import ReviewCard from "./ReviewCard";
 import { Container, SectionHeading } from "./ui";
 import { bottleReviews, ratingSummary } from "@/lib/reviews";
 import { reviewImageSrc } from "@/lib/review-images";
+import UgcInvite from "./UgcInvite";
 
 /** Homepage reviews (copper bottles only). Hidden when there are none. */
 export default function Reviews() {
@@ -13,7 +14,7 @@ export default function Reviews() {
   return (
     <section className="bg-paper py-24 sm:py-32">
       <Container>
-        <SectionHeading center eyebrow="מה אומרים עלינו" title="רגעים קטנים של טקס" />
+        <SectionHeading center eyebrow="מה אומרים עלינו" title="הטקס שלכם" intro={<UgcInvite />} />
         <div className="mt-6 flex items-center justify-center gap-3 text-sm text-stone">
           <StarRating value={average} />
           <span>

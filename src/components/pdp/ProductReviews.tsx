@@ -4,6 +4,7 @@ import ReviewCard from "../ReviewCard";
 import type { CategoryId } from "@/lib/products";
 import ReviewForm from "./ReviewForm";
 import UgcGallery from "./UgcGallery";
+import UgcInvite from "../UgcInvite";
 import StarRating from "./StarRating";
 
 export default function ProductReviews({
@@ -27,7 +28,10 @@ export default function ProductReviews({
           <p className="text-xs tracking-[0.28em] text-copper-deep" dir="ltr" style={{ textAlign: "right" }}>
             REVIEWS
           </p>
-          <h2 className="mt-5 font-serif text-3xl font-light text-ink sm:text-4xl">מה הלקוחות שלנו אומרים</h2>
+          <h2 className="mt-5 font-serif text-3xl font-light text-ink sm:text-4xl">הטקס שלכם</h2>
+          <p className="mt-4 text-[15px] leading-7 text-stone">
+            <UgcInvite />
+          </p>
 
           {count > 0 && (
           <>

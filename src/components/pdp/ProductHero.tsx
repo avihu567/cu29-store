@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Review } from "@/lib/reviews";
+import { lookName, matchingSleeve, parseLookParams } from "@/lib/looks";
 import { addToCart } from "@/lib/cart";
 import {
   RING_COLORS,
@@ -125,6 +126,26 @@ export default function ProductHero({
     // Keep the URL shareable without a full navigation.
     window.history.replaceState(null, "", `/product/${next.slug}`);
   }
+
+  // Look presets from the URL (homepage "choose your look"): ?ring=pink&sleeve=pink.
+  // Read once after hydration, so the static page stays cacheable.
+  useEffect(() => {
+    if (!product.ringColors) return;
+    const preset = parseLookParams(window.location.search);
+    /* eslint-disable react-hooks/set-state-in-effect -- one-time sync from the URL */
+    if (preset.ring && product.ringColors.includes(preset.ring)) setColor(preset.ring);
+    if (preset.sleeve === null) {
+      setBumpOn(false);
+      setLastPicked("bottle");
+    } else if (preset.sleeve && bumpAvailable) {
+      setBumpOn(true);
+      setSleeveColor(preset.sleeve);
+      setLastPicked("sleeve");
+    }
+    /* eslint-enable react-hooks/set-state-in-effect */
+    // Only on first load: later choices belong to the shopper.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Keep the tab title in sync with the selected size.
   useEffect(() => {
@@ -334,7 +355,11 @@ export default function ProductHero({
             <fieldset className="mt-7">
               <legend className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-stone">
                 <span>
-                  צבע טבעת סיליקון: <span className="text-ink">{ring.name}</span>
+                  הלוק שלכם:{" "}
+                  <span className="text-ink" dir="ltr">
+                    {lookName(color ?? "charcoal", bumpActive)}
+                  </span>
+                  <span className="text-stone"> · טבעת {ring.name}</span>
                 </span>
                 <span className="inline-flex items-center gap-2 rounded-full bg-copper-pale/60 px-3 py-1 text-xs text-copper-dark ring-1 ring-copper/20">
                   <span aria-hidden="true">🎁</span>
@@ -369,6 +394,19 @@ export default function ProductHero({
                   );
                 })}
               </div>
+              {bumpAvailable && !bumpOn && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBumpOn(true);
+                    setSleeveColor(matchingSleeve(color ?? "charcoal"));
+                    setLastPicked("sleeve");
+                  }}
+                  className="mt-3 text-start text-sm text-copper-deep underline-offset-4 hover:underline"
+                >
+                  רוצים להשלים את הלוק? שרוול תואם ב-{SLEEVE_BUMP_PRICE} ₪ בלבד.
+                </button>
+              )}
             </fieldset>
           )}
 

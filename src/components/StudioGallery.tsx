@@ -42,7 +42,7 @@ export default function StudioGallery() {
         <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
           <div id="studio-title">
             <SectionHeading
-              eyebrow="הקולקציה מקרוב"
+              eyebrow="הקולקציה – Pure Copper Edit"
               title="נחושת טהורה, בכל פרט."
               intro="בקבוקים בשלושה גדלים, טבעות נשיאה ושרוולי קירור ממותגים – נבחרו כדי ללוות את הטקס היומי שלכם."
             />

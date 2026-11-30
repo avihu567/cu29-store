@@ -8,6 +8,7 @@ import ProductArt from "@/components/ProductArt";
 import ProductCard from "@/components/ProductCard";
 import Reviews from "@/components/Reviews";
 import FaqSection from "@/components/FaqSection";
+import LookSection from "@/components/LookSection";
 import { buyerFaq } from "@/lib/faq";
 import { ButtonLink, Container, Eyebrow, SectionHeading } from "@/components/ui";
 import { getLifestyleAlt, getLifestyleImage } from "@/lib/lifestyle";
@@ -143,7 +144,7 @@ export default function Home() {
         <Container>
           <OrganicDivider className="mb-20 sm:mb-28" />
           <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
-            <SectionHeading eyebrow="נבחרים" title="האהובים ביותר" />
+            <SectionHeading title="האייקונים שלנו" />
             <Link href="/shop" className="text-sm text-copper-deep underline-offset-8 hover:underline">
               לכל המוצרים ←
             </Link>
@@ -155,6 +156,9 @@ export default function Home() {
           </div>
         </Container>
       </section>
+
+      {/* ───────── Choose your look (ring + sleeve pairings) ───────── */}
+      <LookSection />
 
       {/* ───────── Studio collection (clean product photography) ───────── */}
       <StudioGallery />
