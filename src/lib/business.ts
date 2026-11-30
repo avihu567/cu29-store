@@ -10,6 +10,9 @@ export const BUSINESS = {
   email: "support@cu29ritual.com",
   phone: "050-307-7101",
   phoneIntl: "972503077101",
+  /** The one WhatsApp number for orders and support. */
+  whatsapp: "050-889-8101",
+  whatsappIntl: "972508898101",
   coordinator: "אביהו חדד",
   hours: "ימים א׳–ה׳, 9:00–18:00",
   site: "cu29ritual.com",
@@ -18,7 +21,7 @@ export const BUSINESS = {
 export const SUPPORT_EMAIL = BUSINESS.email;
 export const INSTAGRAM_URL = "https://www.instagram.com/cu29_ritual/";
 export const INSTAGRAM_HANDLE = "@cu29_ritual";
-export const SUPPORT_WHATSAPP_URL = `https://wa.me/${BUSINESS.phoneIntl}`;
+export const SUPPORT_WHATSAPP_URL = `https://wa.me/${BUSINESS.whatsappIntl}`;
 
 /** One-line business identification (footer, emails). */
 export const BUSINESS_LINE = `${BUSINESS.legalName} | ${BUSINESS.idLabel} ${BUSINESS.id} | ${BUSINESS.address}`;

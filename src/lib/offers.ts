@@ -13,6 +13,3 @@ export const FREE_RING_VALUE = RING_PRICE;
 
 /** Order bump on the bottle page: a size-matched sleeve at this price (₪). */
 export const SLEEVE_BUMP_PRICE = 39;
-
-/** Cart tier 2: orders at or above this subtotal (₪) get a free cooling sleeve. */
-export const GIFT_SLEEVE_THRESHOLD = 310;

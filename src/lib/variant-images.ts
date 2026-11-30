@@ -63,7 +63,7 @@ export function sleeveImages(size: string | undefined, sleeveColor: string | und
   const s = sizeKey(size);
   const c = sleeveFile(sleeveColor);
   return pick([
-    [`sleeve-${c}-${s}-front.jpg`, `שרוול קירור ממותג CU29 בצבע ${SLEEVE_NAME[c]} על בקבוק ${ML[s]}`],
+    [`sleeve-${c}-${s}-front.jpg`, `שרוול קירור ממותג CU29 בצבע ${SLEEVE_NAME[c]} על בקבוק ${ML[s]}, מבט מלפנים עם לוגו CU29`],
     [`sleeve-${c}-${s}-side.jpg`, `שרוול קירור CU29 בצבע ${SLEEVE_NAME[c]} על בקבוק ${ML[s]}, מבט מהצד`],
   ]);
 }

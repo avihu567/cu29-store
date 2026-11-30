@@ -8,7 +8,7 @@
 import type { CreateOrderRequestBody, PurchaseUnitItem } from "@paypal/paypal-js";
 import type { ShippingDetails } from "../checkout";
 import { SLEEVE_BUMP_PRICE, SLEEVE_PRICE } from "../offers";
-import { lineOptions, type GiftSleeveChoice, type PricedCart } from "../pricing";
+import { lineOptions, type PricedCart } from "../pricing";
 
 /** Public client ID (safe to expose). Env var first, built-in fallback second. */
 export const PAYPAL_CLIENT_ID =
@@ -62,14 +62,12 @@ export function paypalItems(cart: PricedCart): PurchaseUnitItem[] {
 export function buildPayPalOrder({
   cart,
   shipping,
-  giftSleeve,
   orderRef,
   marketingOptIn,
   withShipping = true,
 }: {
   cart: PricedCart;
   shipping: ShippingDetails;
-  giftSleeve?: GiftSleeveChoice;
   orderRef: string;
   marketingOptIn: boolean;
   withShipping?: boolean;
@@ -85,7 +83,6 @@ export function buildPayPalOrder({
     [
       `CU29 ${orderRef}`,
       `טל׳ ${shipping.phone}`,
-      ...(giftSleeve ? [`מתנה: שרוול ${giftSleeve.size} ${giftSleeve.colorName}`] : []),
       ...(!withShipping ? [`כתובת: ${shipping.address}, ${shipping.city}`] : []),
       ...(shipping.notes ? [`הערות: ${shipping.notes}`] : []),
       `דיוור: ${marketingOptIn ? "כן" : "לא"}`,

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { ShippingDetails } from "@/lib/checkout";
-import { lineOptions, type GiftSleeveChoice, type PricedCart } from "@/lib/pricing";
+import { lineOptions, type PricedCart } from "@/lib/pricing";
 import { formatPrice, whatsappLink } from "@/lib/products";
 import { DELIVERY_TIME } from "@/lib/shipping";
 import { WhatsAppIcon } from "../icons";
@@ -13,11 +13,10 @@ export interface ConfirmedOrder {
   orderRef: string;
   shipping: ShippingDetails;
   cart: PricedCart;
-  giftSleeve?: GiftSleeveChoice;
 }
 
 export default function OrderConfirmation({ order }: { order: ConfirmedOrder }) {
-  const { orderId, orderRef, shipping, cart, giftSleeve } = order;
+  const { orderId, orderRef, shipping, cart } = order;
 
   return (
     <div className="mx-auto mt-10 max-w-2xl">
@@ -89,11 +88,6 @@ export default function OrderConfirmation({ order }: { order: ConfirmedOrder }) 
                 {l.freeRing && <span className="block text-xs text-copper-dark">🎁 טבעת נשיאה · {l.freeRing} — מתנה</span>}
               </li>
             ))}
-            {giftSleeve && (
-              <li className="text-copper-dark">
-                🎁 שרוול קירור במתנה · {giftSleeve.size} · {giftSleeve.colorName}
-              </li>
-            )}
             <li className="border-t border-line/70 pt-2.5 text-stone">
               משלוח: {cart.shipping === 0 ? "חינם" : formatPrice(cart.shipping)}
             </li>

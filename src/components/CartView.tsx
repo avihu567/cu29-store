@@ -2,20 +2,14 @@
 
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
-import { lineKey, setGiftSleevePick, setQuantity, useCart, useGiftSleevePick } from "@/lib/cart";
-import { formatPrice, getProduct, SLEEVE_COLORS, whatsappLink } from "@/lib/products";
-import {
-  FREE_RING_VALUE,
-  SLEEVE_BUMP_PRICE,
-  SLEEVE_PRICE,
-  SLEEVE_SLUG,
-} from "@/lib/offers";
-import { buildOrderMessage, lineOptions, pixelContents, priceCart, resolveGiftSleeve } from "@/lib/pricing";
+import { lineKey, setQuantity, useCart } from "@/lib/cart";
+import { formatPrice, whatsappLink } from "@/lib/products";
+import { FREE_RING_VALUE, SLEEVE_BUMP_PRICE, SLEEVE_PRICE } from "@/lib/offers";
+import { buildOrderMessage, lineOptions, pixelContents, priceCart } from "@/lib/pricing";
 import * as fpixel from "@/lib/fpixel";
 import { WhatsAppIcon } from "./icons";
-import ProductArt from "./ProductArt";
 import ProductImage from "./ProductImage";
-import { lineImage, sleeveImages } from "@/lib/variant-images";
+import { lineImage } from "@/lib/variant-images";
 import QuantitySelector from "./QuantitySelector";
 import ShippingProgress from "./ShippingProgress";
 import { AnyCardNote } from "./checkout/CardIcons";
@@ -37,12 +31,6 @@ export default function CartView({
   const errorId = useId();
 
   const cart = priceCart(useCart());
-  const sleeve = getProduct(SLEEVE_SLUG);
-  // Gift sleeve (tier 2) choice, shared with /checkout; size defaults to the first bottle's size.
-  const gift = resolveGiftSleeve(cart, useGiftSleevePick());
-  const sleeveSizes = gift?.sizes ?? [];
-  const setGiftSize = (size: string) => setGiftSleevePick({ size });
-  const setGiftColor = (color: string) => setGiftSleevePick({ color });
 
   if (cart.lines.length === 0) {
     return (
@@ -53,19 +41,12 @@ export default function CartView({
     );
   }
 
-  const giftSize = gift?.size;
-  const giftColor = gift?.colorId;
-  const giftColorName = gift?.colorName ?? "";
-  const giftActive = cart.giftSleeveUnlocked && Boolean(sleeve) && Boolean(giftSize);
-
   // Value of everything the customer gets for free or discounted.
   const savings =
     cart.bottleCount * FREE_RING_VALUE +
-    cart.lines.reduce((s, l) => s + (l.regularTotal - l.total), 0) +
-    (giftActive ? SLEEVE_PRICE : 0);
+    cart.lines.reduce((s, l) => s + (l.regularTotal - l.total), 0);
 
   const message = buildOrderMessage(cart, {
-    giftSleeve: giftActive && giftSize ? { size: giftSize, colorName: giftColorName } : undefined,
     footer: [
       "",
       "✓ קראתי ואני מסכים/ה לתקנון האתר ולמדיניות הביטולים וההחזרות",
@@ -85,7 +66,6 @@ export default function CartView({
     fpixel.contact(cart.total);
   }
 
-  // Progress bar: 0 → tier 2 (₪310), with a marker at tier 1 (₪250).
 
   return (
     <div className="mt-10 grid gap-12 lg:grid-cols-[1.6fr_1fr]">
@@ -163,80 +143,6 @@ export default function CartView({
           );
         })}
 
-        {giftActive && sleeve && (
-          <li className="flex gap-4 py-6 sm:gap-5">
-            <div className="relative flex aspect-square w-20 shrink-0 sm:w-24 items-center justify-center overflow-hidden rounded-2xl bg-white ring-1 ring-copper/40">
-              {(sleeveImages(giftSize, giftColor)[0]?.src ?? images[SLEEVE_SLUG]) ? (
-                <ProductImage
-                  src={sleeveImages(giftSize, giftColor)[0]?.src ?? images[SLEEVE_SLUG]}
-                  art="sleeve"
-                  alt={sleeve.name}
-                  sizes="96px"
-                  padded={false}
-                />
-              ) : (
-                <ProductArt
-                  variant="sleeve"
-                  ringColor={SLEEVE_COLORS.find((c) => c.id === giftColor)?.hex}
-                  className="h-full w-auto p-3"
-                />
-              )}
-            </div>
-            <div className="min-w-0 flex-1 space-y-3">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="font-serif text-lg text-ink">
-                  <span aria-hidden="true">🎁 </span>
-                  {sleeve.name} · במתנה
-                </p>
-                <p className="text-sm text-copper-deep">
-                  חינם <s className="text-xs text-stone">{formatPrice(SLEEVE_PRICE)}</s>
-                </p>
-              </div>
-              <fieldset>
-                <legend className="mb-1.5 text-xs text-stone">
-                  מידה: <span className="text-ink">{giftSize}</span>
-                </legend>
-                <div className="flex flex-wrap gap-1.5">
-                  {sleeveSizes.map((size) => (
-                    <button
-                      key={size}
-                      type="button"
-                      onClick={() => setGiftSize(size)}
-                      aria-pressed={size === giftSize}
-                      className={`rounded-full border px-3 py-1 text-xs transition-colors ${
-                        size === giftSize ? "border-ink bg-ink text-ivory" : "border-line bg-paper text-ink hover:border-copper/60"
-                      }`}
-                    >
-                      {size}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-              <fieldset>
-                <legend className="mb-1.5 text-xs text-stone">
-                  צבע: <span className="text-ink">{giftColorName}</span>
-                </legend>
-                <div className="flex gap-2">
-                  {SLEEVE_COLORS.map((c) => (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => setGiftColor(c.id)}
-                      aria-pressed={c.id === giftColor}
-                      aria-label={`שרוול מתנה ${c.name}`}
-                      title={c.name}
-                      className={`flex h-8 w-8 items-center justify-center rounded-full border transition ${
-                        c.id === giftColor ? "border-ink" : "border-transparent hover:border-stone-muted"
-                      }`}
-                    >
-                      <span className="h-6 w-6 rounded-full shadow-inner" style={{ backgroundColor: c.hex }} />
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-            </div>
-          </li>
-        )}
       </ul>
 
       <aside className="h-fit min-w-0 space-y-4 rounded-[var(--radius-card)] bg-cream p-6 sm:p-8 shadow-[var(--shadow-soft)] ring-1 ring-line/60">

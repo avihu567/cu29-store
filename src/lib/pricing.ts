@@ -1,14 +1,13 @@
 // Cart pricing & order text — shared by the product page and the cart so they
 // always agree. Client-safe (no node APIs).
-import type { CartLine, GiftSleevePick } from "./cart";
+import type { CartLine } from "./cart";
 import {
   FREE_RING_VALUE,
-  GIFT_SLEEVE_THRESHOLD,
   SLEEVE_BUMP_PRICE,
   SLEEVE_PRICE,
   SLEEVE_SLUG,
 } from "./offers";
-import { RING_COLORS, SLEEVE_COLORS, formatPrice, getProduct, isPurchasable, type Product, type RingColorId } from "./products";
+import { RING_COLORS, formatPrice, getProduct, isPurchasable, type Product, type RingColorId } from "./products";
 import { remainingForFreeShipping, shippingFor } from "./shipping";
 import type { PixelContent } from "./fpixel";
 
@@ -35,9 +34,6 @@ export interface PricedCart {
   total: number;
   /** ₪ missing for free shipping (0 once reached). */
   toFreeShipping: number;
-  /** ₪ missing for the gift sleeve (0 once reached). */
-  toGiftSleeve: number;
-  giftSleeveUnlocked: boolean;
   bottleCount: number;
 }
 
@@ -82,8 +78,6 @@ export function priceCart(cartLines: CartLine[]): PricedCart {
     shipping,
     total: subtotal + shipping,
     toFreeShipping: remainingForFreeShipping(subtotal),
-    toGiftSleeve: Math.max(0, GIFT_SLEEVE_THRESHOLD - subtotal),
-    giftSleeveUnlocked: subtotal >= GIFT_SLEEVE_THRESHOLD,
     bottleCount,
   };
 }
@@ -107,47 +101,8 @@ export function lineOptions(product: Product, line: CartLine): string[] {
   return [size && `מידה: ${size}`, colorName && `צבע: ${colorName}`].filter(Boolean) as string[];
 }
 
-export interface GiftSleeveChoice {
-  size: string;
-  colorName: string;
-}
-
-export interface ResolvedGiftSleeve extends GiftSleeveChoice {
-  colorId: string;
-  colorHex: string;
-  sizes: string[];
-  /** True once the cart reaches the gift threshold. */
-  active: boolean;
-}
-
-/** The gift sleeve for this cart, with defaults (size = first bottle's size). */
-export function resolveGiftSleeve(cart: PricedCart, pick: GiftSleevePick): ResolvedGiftSleeve | undefined {
-  const sleeve = getProduct(SLEEVE_SLUG);
-  const sizes = sleeve?.sizeOptions ?? [];
-  if (!sleeve || sizes.length === 0) return undefined;
-  const firstBottleSize = cart.lines.find((l) => isBottle(l.product))?.product.size;
-  const size =
-    pick.size && sizes.includes(pick.size)
-      ? pick.size
-      : firstBottleSize && sizes.includes(firstBottleSize)
-        ? firstBottleSize
-        : (sizes[1] ?? sizes[0]);
-  const color = SLEEVE_COLORS.find((c) => c.id === pick.color) ?? SLEEVE_COLORS[0];
-  return {
-    size,
-    colorName: color.name,
-    colorId: color.id,
-    colorHex: color.hex,
-    sizes,
-    active: cart.giftSleeveUnlocked,
-  };
-}
-
 /** WhatsApp order text for a priced cart. */
-export function buildOrderMessage(
-  cart: PricedCart,
-  { giftSleeve, footer = [] }: { giftSleeve?: GiftSleeveChoice; footer?: string[] } = {},
-): string {
+export function buildOrderMessage(cart: PricedCart, { footer = [] }: { footer?: string[] } = {}): string {
   const rows: string[] = ["שלום CU29, אשמח להזמין:"];
 
   for (const l of cart.lines) {
@@ -165,12 +120,6 @@ export function buildOrderMessage(
         `   + טבעת נשיאה מסיליקון · ${l.freeRing} × ${l.line.quantity} – מתנה (שווי ${formatPrice(FREE_RING_VALUE)} ליחידה)`,
       );
     }
-  }
-
-  if (cart.giftSleeveUnlocked && giftSleeve) {
-    rows.push(
-      `• 🎁 שרוול קירור ממותג CU29 במתנה | מידה: ${giftSleeve.size} | צבע: ${giftSleeve.colorName} | חינם`,
-    );
   }
 
   rows.push(`משלוח: ${cart.shipping === 0 ? "חינם" : formatPrice(cart.shipping)}`);

@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/ritual" },
   title: "הטקס",
   description:
-    "טמרה ג׳לה ותורת האיורוודה, כוחה האנטי־מיקרוביאלי של הנחושת הטהורה, איך לשמור על הברק הטבעי והוראות שימוש יומיומיות.",
+    "טמרה ג׳לה ותורת האיורוודה, מה מיוחד בנחושת טהורה, איך לשמור על הברק הטבעי והוראות שימוש יומיומיות.",
 };
 
 // Content source: CU29 content document, "The Ritual" page.
@@ -139,10 +139,8 @@ export default function RitualPage() {
               <p className="mt-10 max-w-2xl text-lg leading-9 text-ink/75 first-letter:float-right first-letter:me-3 first-letter:font-serif first-letter:text-7xl first-letter:leading-[0.85] first-letter:text-copper-deep">
                 בעולם מודרני שרץ קדימה, <span dir="ltr">Cu29</span> הוא ההזמנה שלך
                 לעצור, לנשום ולהתחבר מחדש לקצב הטבעי של הגוף. מתוך חוכמת האיורוודה
-                העתיקה וטהרת מתכת הנחושת, יצרנו מרחב של שגרת בריאות המשלבת בקבוקים,
-                כוסות, מכלי מים וצמידים. זו אינה רק דרך לשתות מים או לענוד תכשיט –
-                זוהי חזרה אל היסודות, טהרה יומיומית שמעניקה צלילות, אנרגיה וחיוניות
-                מחודשת בכל רגע מחדש.
+                העתיקה וטהרת מתכת הנחושת, יצרנו בקבוקי נחושת שמלווים טקס יומי פשוט.
+                זו אינה רק דרך לשתות מים – זוהי חזרה אל היסודות: טקס יומי קטן שמזמין רגע של שקט ונוכחות, כל בוקר מחדש.
               </p>
             </div>
             {coverPhoto ? (
@@ -199,10 +197,9 @@ export default function RitualPage() {
               <p>
                 במסגרת האיורוודה, השימוש בנחושת טהורה – בין אם בשתיית מים מכלי
                 חרס או נחושת, ובין אם בענידת תכשיטים היוצרים מגע ישיר עם העור –
-                נחשב לטקס טהרה הכרחי. המים שנחים בכלי נחושת למשך הלילה נקראים
+                הוא מנהג עתיק. המים שנחים בכלי נחושת למשך הלילה נקראים
                 בסנסקריט <strong className="font-normal text-copper-deep">״טמרה ג׳לה״</strong>.
-                התורה מלמדת שהנחושת מזינה את הגוף באנרגיה עדינה המאזנת את שלוש
-                הדושות, מעודדת חיוניות ומחברת אותנו שוב אל קצב הטבע הגולמי.
+                לפי מסורת האיורוודה, מים שנחו בנחושת לאורך הלילה הם דרך פשוטה להתחיל את הבוקר ברגע של שקט וכוונה. רבים אוהבים את המרקם הרך והטעם הנקי שלהם.
               </p>
             </div>
           </div>
@@ -214,7 +211,7 @@ export default function RitualPage() {
               </div>
             )}
             <blockquote className="rounded-[var(--radius-card)] bg-cream p-9 font-serif text-2xl font-light leading-[1.5] text-ink">
-              ״הנחושת מזינה את הגוף באנרגיה עדינה, ומחברת אותנו שוב אל קצב הטבע.״
+              ״מים שנחו בנחושת לאורך הלילה – רגע של שקט בתחילת הבוקר.״
               <footer className="mt-5 font-sans text-xs tracking-[0.25em] text-copper-deep" dir="ltr" style={{ textAlign: "right" }}>
                 TAMRA JAL
               </footer>
@@ -237,20 +234,18 @@ export default function RitualPage() {
         </Container>
       </section>
 
-      {/* ───────── 02 Copper · antimicrobial ───────── */}
+      {/* ───────── 02 Pure copper ───────── */}
       <section id="copper" className="scroll-mt-56 lg:scroll-mt-64 px-3 sm:px-5">
         <div className="overflow-hidden rounded-[2rem] bg-tobacco-deep text-ivory sm:rounded-[2.75rem]">
           <Container className="grid items-center gap-16 py-24 sm:py-36 lg:grid-cols-[1.2fr_1fr]">
             <div>
-              <Chapter light index={2} en="THE POWER OF PURE COPPER" title="כוחה של הנחושת הטהורה" subtitle="טבע גולמי, אנרגיה טהורה ובריאות מתמשכת." />
+              <Chapter light index={2} en="THE POWER OF PURE COPPER" title="כוחה של הנחושת הטהורה" subtitle="מתכת גולמית, טהורה וללא ציפוי." />
               <div className="mt-10 space-y-7 text-lg leading-9 text-ivory/75">
                 <p>
-                  נחושת טהורה (<span dir="ltr">Cu29</span>) היא מתכת חיים בעלת
-                  תכונות פיזיקליות וביולוגיות יוצאות דופן. בבקבוקים ובכוסות היא
-                  יוצרת את <strong className="font-normal text-copper-light">״האפקט האוליגודינמי״</strong> –
-                  טיהור טבעי של המים מחיידקים והעשרתם ביונים חיוניים. במיכלי מים
-                  גדולים לבית היא מרכזת סביבה את טקס השתייה המשפחתי, ובצמידים היא
-                  מעניקה מגע ישיר עם העור.
+                  נחושת טהורה (<span dir="ltr">Cu29</span>) היא מתכת שמלווה את
+                  האדם כבר אלפי שנים. בבקבוקים שלנו היא נשארת חשופה, ללא ציפוי
+                  פנימי וללא לכה – המים פוגשים נחושת טהורה, כפי שנעשה במסורת במשך
+                  דורות.
                 </p>
                 <p>
                   מים המאוחסנים בכלי נחושת מקבלים מרקם משיי וטעם נקי, בעוד שהשימוש
@@ -265,8 +260,8 @@ export default function RitualPage() {
                 <span className="mt-2 text-sm tracking-[0.2em] text-ivory/50">נחושת · Copper</span>
               </div>
               {[
-                ["אוליגודינמי", "יוני נחושת זעירים פועלים כנגד חיידקים ומיקרואורגניזמים במים."],
-                ["אנטי־מיקרוביאלי", "תכונה טבעית של המתכת, ללא כימיקלים וללא תוספים."],
+                ["מגע ישיר במתכת", "ללא ציפוי פנימי – המים פוגשים נחושת טהורה, כפי שנעשה במסורת במשך דורות."],
+                ["ללא תוספים", "נחושת 99.9%, ללא לכה, ללא ציפוי וללא סגסוגות."],
               ].map(([t, d]) => (
                 <div key={t} className="rounded-3xl bg-ivory/[0.05] p-6 ring-1 ring-ivory/10">
                   <p className="font-serif text-xl text-copper-light">{t}</p>
@@ -281,7 +276,7 @@ export default function RitualPage() {
       {/* ───────── 03 Collection ───────── */}
       <section id="collection" className="scroll-mt-56 lg:scroll-mt-64 py-24 sm:py-36">
         <Container>
-          <Chapter index={3} en="THE CU COLLECTION" title="הטקס היומיומי שלך" subtitle="שגרת בריאות שלמה מבוססת נחושת." />
+          <Chapter index={3} en="THE CU COLLECTION" title="הטקס היומיומי שלך" subtitle="טקס יומי פשוט, מנחושת טהורה." />
           <p className="mt-8 max-w-3xl text-lg leading-9 text-ink/80">
             הסדרה שלנו נועדה להשתלב באופן טבעי בכל רגע ביום שלך:
           </p>

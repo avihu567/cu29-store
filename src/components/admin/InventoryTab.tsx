@@ -98,7 +98,7 @@ export default function InventoryTab({ onUnauthorized }: { onUnauthorized: () =>
   return (
     <div className="space-y-4">
       <p className="text-sm leading-6 text-stone">
-        המלאי יורד אוטומטית בכל הזמנה ששולמה ב-PayPal (בקבוקים, שרוולים ושרוול המתנה). כאן אפשר לעדכן ספירה ידנית.
+        המלאי יורד אוטומטית בכל הזמנה ששולמה ב-PayPal (בקבוקים ושרוולים). כאן אפשר לעדכן ספירה ידנית.
       </p>
       {error && (
         <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800">

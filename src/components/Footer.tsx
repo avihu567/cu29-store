@@ -57,7 +57,7 @@ export default function Footer() {
             </li>
             <li>
               <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="hover:text-copper-dark">
-                טלפון / וואטסאפ: <span dir="ltr">{BUSINESS.phone}</span>
+                טלפון / וואטסאפ: <span dir="ltr">{BUSINESS.whatsapp}</span>
               </a>
             </li>
             <li>{BUSINESS.hours}</li>
@@ -92,7 +92,7 @@ export default function Footer() {
       <div className="border-t border-ink/15">
         <div className="mx-auto max-w-7xl space-y-3 px-5 py-7 text-center text-xs leading-6 text-ink/80 sm:px-8 lg:px-10">
           <p>
-            {BUSINESS.legalName} | {BUSINESS.idLabel} {BUSINESS.id} | {BUSINESS.address} |{" "}
+            {BUSINESS.brand} – {BUSINESS.legalName}, {BUSINESS.idLabel} {BUSINESS.id} | {BUSINESS.address} |{" "}
             <a href={`mailto:${BUSINESS.email}`} className="hover:text-copper-dark" dir="ltr">
               {BUSINESS.email}
             </a>{" "}

@@ -13,7 +13,7 @@ export const TERMS_UPDATED = "18.11.2026";
 
 const wa = (
   <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" dir="ltr">
-    {BUSINESS.phone}
+    {BUSINESS.whatsapp}
   </a>
 );
 const mail = (

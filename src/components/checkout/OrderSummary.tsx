@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { FREE_RING_VALUE, SLEEVE_PRICE } from "@/lib/offers";
-import { lineOptions, type PricedCart, type ResolvedGiftSleeve } from "@/lib/pricing";
+import { FREE_RING_VALUE } from "@/lib/offers";
+import { lineOptions, type PricedCart } from "@/lib/pricing";
 import { formatPrice } from "@/lib/products";
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/shipping";
 import ProductImage from "../ProductImage";
@@ -10,20 +10,16 @@ import { lineImage } from "@/lib/variant-images";
 
 export default function OrderSummary({
   cart,
-  gift,
   images,
   editable = true,
 }: {
   cart: PricedCart;
-  gift?: ResolvedGiftSleeve;
   images: Record<string, string | undefined>;
   editable?: boolean;
 }) {
-  const giftActive = Boolean(gift?.active);
   const savings =
     cart.bottleCount * FREE_RING_VALUE +
-    cart.lines.reduce((s, l) => s + (l.regularTotal - l.total), 0) +
-    (giftActive ? SLEEVE_PRICE : 0);
+    cart.lines.reduce((s, l) => s + (l.regularTotal - l.total), 0);
 
   return (
     <section
@@ -77,19 +73,6 @@ export default function OrderSummary({
             </div>
           </li>
         ))}
-        {giftActive && gift && (
-          <li className="flex items-center justify-between gap-3 py-4 text-sm">
-            <span className="text-ink">
-              🎁 שרוול קירור במתנה
-              <span className="block text-xs text-stone">
-                מידה: {gift.size} · צבע: {gift.colorName}
-              </span>
-            </span>
-            <span className="shrink-0 text-copper-deep">
-              חינם <s className="text-xs text-stone">{formatPrice(SLEEVE_PRICE)}</s>
-            </span>
-          </li>
-        )}
       </ul>
 
       <dl className="space-y-2.5 border-t border-line pt-4 text-sm">

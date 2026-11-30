@@ -3,7 +3,7 @@ import Link from "next/link";
 import CancelOrderForm from "@/components/legal/CancelOrderForm";
 import LegalPage, { LegalSection } from "@/components/legal/LegalPage";
 import { TERMS_UPDATED } from "@/components/legal/terms-content";
-import { BUSINESS } from "@/lib/business";
+import { BUSINESS, SUPPORT_WHATSAPP_URL } from "@/lib/business";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/cancel-order" },
@@ -40,8 +40,8 @@ export default function CancelOrderPage() {
           </li>
           <li>
             בוואטסאפ או בטלפון:{" "}
-            <a href={`https://wa.me/${BUSINESS.phoneIntl}`} target="_blank" rel="noopener noreferrer" dir="ltr">
-              {BUSINESS.phone}
+            <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" dir="ltr">
+              {BUSINESS.whatsapp}
             </a>
           </li>
           <li>

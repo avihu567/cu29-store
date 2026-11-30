@@ -1,3 +1,4 @@
+import { BUSINESS } from "./business";
 import { RING_PRICE, RING_SLUG, SLEEVE_PRICE, SLEEVE_SLUG } from "./offers";
 import { RINGS_PAIR, SLEEVE_HERO, ringImages, sleeveImages } from "./variant-images";
 
@@ -123,8 +124,8 @@ export interface Product {
   isComingSoon?: boolean;
 }
 
-export const WHATSAPP_NUMBER = "972508898101";
-export const WHATSAPP_DISPLAY = "050-889-8101";
+export const WHATSAPP_NUMBER = BUSINESS.whatsappIntl;
+export const WHATSAPP_DISPLAY = BUSINESS.whatsapp;
 
 export function whatsappLink(message: string): string {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
@@ -161,7 +162,7 @@ export const categories: Category[] = [
   {
     id: "jewelry",
     name: "תכשיטי נחושת",
-    tagline: "צמידי נחושת בריאותיים בעיצוב עדין",
+    tagline: "צמידי נחושת בעיצוב עדין",
     art: "bracelet",
   },
 ];
@@ -180,7 +181,7 @@ function bottleGallery(ml: number, lifestyleAlt: string): GalleryImage[] {
   const file = (n: number) => `/products/bottles-${ml}ml/cu29-copper-bottle-${ml}ml-${n}.jpg`;
   return [
     { src: file(1), alt: `בקבוק נחושת טהורה CU29 בנפח ${ml} מ"ל על רקע לבן` },
-    { src: file(2), alt: `בקבוק נחושת CU29 ${ml} מ"ל עם טיפות מים` },
+    { src: file(2), alt: `בקבוק נחושת CU29 ${ml} מ"ל מכוסה בטיפות מים, עם לוגו CU29 חרוט, על רקע לבן` },
     { src: file(3), alt: `בקבוק נחושת CU29 ${ml} מ"ל פתוח, עם המכסה והתחתית החרוטה בלוגו` },
     { src: file(4), alt: `בקבוק נחושת CU29 ${ml} מ"ל לצד אריזת המתנה THE CU RITUAL` },
     SIZE_COMPARISON,
@@ -347,8 +348,8 @@ export const products: Product[] = [
   },
   {
     slug: "copper-wellness-bracelet",
-    name: "צמיד נחושת בריאותי",
-    titleEn: "The Wellness Bracelet",
+    name: "צמיד נחושת",
+    titleEn: "The Ritual Bracelet",
     subtitle: "צמיד נחושת טהורה בעיצוב עדין",
     category: "jewelry",
     imageDir: "/images/upcoming/bracelets",

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
-import { BUSINESS } from "@/lib/business";
+import { BUSINESS, SUPPORT_WHATSAPP_URL } from "@/lib/business";
 import { isIsraeliMobile } from "@/lib/checkout";
 
 type Field = "fullName" | "phone" | "email" | "orderNumber" | "reason";
@@ -177,8 +177,8 @@ export default function CancelOrderForm() {
             {BUSINESS.email}
           </a>{" "}
           או בוואטסאפ{" "}
-          <a href={`https://wa.me/${BUSINESS.phoneIntl}`} dir="ltr" className="underline" target="_blank" rel="noopener noreferrer">
-            {BUSINESS.phone}
+          <a href={SUPPORT_WHATSAPP_URL} dir="ltr" className="underline" target="_blank" rel="noopener noreferrer">
+            {BUSINESS.whatsapp}
           </a>
           .
         </p>

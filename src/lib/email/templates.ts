@@ -1,7 +1,7 @@
 // Hebrew RTL order emails (customer confirmation + store owner alert).
 // Table-based HTML with inline styles so it renders in Gmail, Outlook and
 // Apple Mail. Every customer-provided value is HTML-escaped.
-import { BUSINESS, SUPPORT_EMAIL } from "../business";
+import { BUSINESS, SUPPORT_EMAIL, SUPPORT_WHATSAPP_URL } from "../business";
 import type { OrderRow } from "../orders";
 
 const C = {
@@ -17,7 +17,7 @@ const C = {
 const FONT = "'Rubik','Segoe UI',Arial,Helvetica,sans-serif";
 const SERIF = "'Cormorant Garamond',Georgia,'Times New Roman',serif";
 
-export const SUPPORT_WHATSAPP = "https://wa.me/972503077101";
+export const SUPPORT_WHATSAPP = SUPPORT_WHATSAPP_URL;
 const SITE = "https://www.cu29ritual.com";
 
 const esc = (v: unknown) =>

@@ -1,14 +1,12 @@
 // Builds the database fields for an order from an untrusted request body.
 // Prices are always recalculated from the catalog (server-side).
-import type { GiftSleevePick } from "./cart";
 import { cleanShipping, validateShipping, type ShippingDetails } from "./checkout";
 import { orderItems, sanitizeLines, stockItems } from "./orders";
-import { priceCart, resolveGiftSleeve } from "./pricing";
+import { priceCart } from "./pricing";
 
 export interface OrderDraftBody {
   lines?: unknown;
   shipping?: ShippingDetails;
-  giftPick?: GiftSleevePick;
 }
 
 export function buildOrderFields(body: OrderDraftBody) {
@@ -18,11 +16,6 @@ export function buildOrderFields(body: OrderDraftBody) {
     return { error: "invalid_shipping" } as const;
   }
   const s = cleanShipping(body.shipping);
-  const pick = body.giftPick && typeof body.giftPick === "object" ? body.giftPick : {};
-  const gift = resolveGiftSleeve(cart, {
-    size: typeof pick.size === "string" ? pick.size : undefined,
-    color: typeof pick.color === "string" ? pick.color : undefined,
-  });
   return {
     fields: {
       first_name: s.firstName,
@@ -33,8 +26,8 @@ export function buildOrderFields(body: OrderDraftBody) {
       address: s.address,
       notes: s.notes ?? null,
       items: orderItems(cart),
-      gift_sleeve: gift?.active ? { size: gift.size, colorName: gift.colorName, colorId: gift.colorId } : null,
-      stock_items: stockItems(cart, gift),
+      gift_sleeve: null, // promotion ended; column kept for older orders
+      stock_items: stockItems(cart),
       subtotal: cart.subtotal,
       shipping: cart.shipping,
       total: cart.total,

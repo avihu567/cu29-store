@@ -89,8 +89,8 @@ export default function AccessibilityPage() {
           <li>רכז הנגישות: {BUSINESS.coordinator}</li>
           <li>
             טלפון / וואטסאפ:{" "}
-            <a href={`tel:${BUSINESS.phone.replaceAll("-", "")}`} dir="ltr">
-              {BUSINESS.phone}
+            <a href={`tel:${BUSINESS.whatsapp.replaceAll("-", "")}`} dir="ltr">
+              {BUSINESS.whatsapp}
             </a>
           </li>
           <li>
