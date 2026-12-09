@@ -173,7 +173,6 @@ export default function CartView({
 
         <Link
           href="/checkout"
-          onClick={() => fpixel.initiateCheckout({ contents: pixelContents(cart), value: cart.total })}
           className="btn-copper flex w-full items-center justify-center gap-2 rounded-full px-6 py-4 text-sm tracking-[0.08em]"
         >
           המשך לתשלום

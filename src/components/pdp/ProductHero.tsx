@@ -167,7 +167,11 @@ export default function ProductHero({
   }
 
   // Meta ViewContent: on open, and again when another size is selected.
+  // The ref keeps one event per product view (no repeat on re-render or dev double-effects).
+  const viewedSlug = useRef<string | null>(null);
   useEffect(() => {
+    if (viewedSlug.current === product.slug) return;
+    viewedSlug.current = product.slug;
     fpixel.viewContent({
       id: product.slug,
       name: product.name,

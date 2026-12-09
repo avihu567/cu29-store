@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import type { ShippingDetails } from "@/lib/checkout";
-import { lineOptions, type PricedCart } from "@/lib/pricing";
+import * as fpixel from "@/lib/fpixel";
+import { lineOptions, pixelContents, type PricedCart } from "@/lib/pricing";
 import { formatPrice, whatsappLink } from "@/lib/products";
 import { DELIVERY_TIME } from "@/lib/shipping";
 import { WhatsAppIcon } from "../icons";
@@ -17,6 +19,15 @@ export interface ConfirmedOrder {
 
 export default function OrderConfirmation({ order }: { order: ConfirmedOrder }) {
   const { orderId, orderRef, shipping, cart } = order;
+
+  // Meta Purchase: only here, on the confirmation screen; once per order
+  // (ref = this render cycle, localStorage = refreshes and revisits).
+  const tracked = useRef(false);
+  useEffect(() => {
+    if (tracked.current) return;
+    tracked.current = true;
+    fpixel.purchaseOnce({ contents: pixelContents(cart), value: cart.total, orderId });
+  }, [cart, orderId]);
 
   return (
     <div className="mx-auto mt-10 max-w-2xl">

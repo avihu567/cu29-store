@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { clearCart, useCart, type CartLine } from "@/lib/cart";
 import {
   cleanShipping,
@@ -85,6 +85,16 @@ export default function CheckoutView({
   const savingRef = useRef(false);
   const paymentRef = useRef<HTMLElement>(null);
 
+  // Meta InitiateCheckout: once per visit to /checkout, as soon as the cart is known
+  // (the cart loads from storage right after hydration).
+  const checkoutTracked = useRef(false);
+  const hasItems = cart.lines.length > 0;
+  useEffect(() => {
+    if (checkoutTracked.current || !hasItems) return;
+    checkoutTracked.current = true;
+    fpixel.initiateCheckout({ contents: pixelContents(cart), value: cart.total });
+  }, [hasItems, cart]);
+
   if (confirmed) return <OrderConfirmation order={confirmed} />;
 
   if (cart.lines.length === 0) {
@@ -135,7 +145,6 @@ export default function CheckoutView({
   }
 
   function handlePaid(order: { orderId: string; captureId?: string }, marketingOptIn: boolean) {
-    fpixel.purchase({ contents: pixelContents(cart), value: cart.total, orderId: order.orderId });
     // Mark the saved order paid + take stock (server-side, once). keepalive lets
     // the request finish even if the customer closes the tab right away.
     if (savedOrder) {

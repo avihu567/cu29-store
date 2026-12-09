@@ -66,7 +66,7 @@ export function addToCart({
   });
 }
 
-/** InitiateCheckout — the user starts an order (cart WhatsApp order button). */
+/** InitiateCheckout — /checkout opened with items, or an order starts on WhatsApp. */
 export function initiateCheckout({ contents, value }: { contents: PixelContent[]; value: number }) {
   track("InitiateCheckout", {
     content_ids: contents.map((c) => c.id),
@@ -81,6 +81,22 @@ export function initiateCheckout({ contents, value }: { contents: PixelContent[]
 /** Contact — the user opens a WhatsApp conversation. `value` = cart total when there is one. */
 export function contact(value?: number) {
   track("Contact", value !== undefined && value > 0 ? { value, currency: CURRENCY } : undefined);
+}
+
+/**
+ * Purchase, at most once per order in this browser (survives refresh and
+ * re-renders). Call it from the order confirmation screen.
+ */
+export function purchaseOnce(order: { contents: PixelContent[]; value: number; orderId: string }) {
+  if (typeof window === "undefined" || typeof window.fbq !== "function") return;
+  const key = `cu29-px-purchase-${order.orderId}`;
+  try {
+    if (window.localStorage.getItem(key)) return;
+    window.localStorage.setItem(key, "1");
+  } catch {
+    // Storage blocked: the in-page guard in the caller still prevents repeats on this visit.
+  }
+  purchase(order);
 }
 
 /** Purchase — a payment was captured. `orderId` doubles as the event ID (deduplication). */
