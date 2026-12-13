@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ORDER_STATUSES, ORDER_STATUS_LABELS, waPhone, type OrderRow, type OrderStatus } from "@/lib/orders";
+import { ORDER_STATUSES, ORDER_STATUS_LABELS, paymentProvider, waPhone, type OrderRow, type OrderStatus } from "@/lib/orders";
 import { DELIVERY_TIME } from "@/lib/shipping";
 import { WhatsAppIcon } from "../icons";
 import { ApiError, api, errorText, formatDate, ils } from "./api";
@@ -159,7 +159,7 @@ function OrderCard({ order, onStatus }: { order: OrderRow; onStatus: (s: OrderSt
           <dl className="space-y-1 text-xs text-stone">
             {o.paypal_order_id && (
               <div className="flex justify-between gap-2">
-                <dt>PayPal</dt>
+                <dt>{paymentProvider(o)}</dt>
                 <dd dir="ltr">{o.paypal_order_id}</dd>
               </div>
             )}
@@ -178,7 +178,7 @@ function OrderCard({ order, onStatus }: { order: OrderRow; onStatus: (s: OrderSt
           </dl>
           {o.status === "payment_review" && (
             <p className="rounded-xl bg-red-50 px-3 py-2 text-xs leading-5 text-red-800">
-              הסכום ב-PayPal לא תאם את ההזמנה. יש לבדוק בחשבון PayPal לפני משלוח.
+              הסכום ב-{paymentProvider(o)} לא תאם את ההזמנה. יש לבדוק בחשבון {paymentProvider(o)} לפני משלוח.
             </p>
           )}
         </section>

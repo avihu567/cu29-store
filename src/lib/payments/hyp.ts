@@ -77,5 +77,21 @@ export async function createHypPaymentUrl(cfg: HypConfig, req: HypPaymentRequest
   const signed = (await res.text()).trim();
   // A signed response is a query string that includes "signature=".
   if (!signed.includes("signature=")) throw new Error(`HYP APISign error: ${signed.slice(0, 200)}`);
-  return `${cfg.baseUrl}?action=pay&${signed}`;
+  // The signed string already carries action=pay; it is appended unchanged and in order.
+  return `${cfg.baseUrl}?${signed}`;
+}
+
+/**
+ * Asks HYP whether a success-page redirect is genuine (APISign, What=VERIFY).
+ * `rawQuery` must be the redirect's query string exactly as received: HYP
+ * checks the signature over the parameters in their original order.
+ * Docs: https://developers.hyp.co.il/pay/security/transaction-validation
+ */
+export async function verifyHypReturn(cfg: HypConfig, rawQuery: string): Promise<boolean> {
+  const auth = new URLSearchParams({ action: "APISign", What: "VERIFY", Masof: cfg.masof, KEY: cfg.apiKey, PassP: cfg.passP });
+  const res = await fetch(`${cfg.baseUrl}?${auth}&${rawQuery.replace(/^\?/, "")}`, { cache: "no-store" });
+  if (!res.ok) return false;
+  // HYP answers 200 even on errors; the result is in CCode (0 = verified).
+  const answer = new URLSearchParams((await res.text()).trim());
+  return answer.get("CCode") === "0";
 }

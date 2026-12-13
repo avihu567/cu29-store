@@ -1,62 +1,76 @@
-// POST /api/payments/hyp — starts a HYP credit-card payment.
-// Prices are recalculated here from the product catalog (never trusted from
-// the browser), then HYP signs the request and we return the secure payment
-// page URL for the client to redirect to.
-//
-// Until HYP_MASOF / HYP_API_KEY / HYP_PASS_P are set, this answers 503 and the
-// checkout shows the "coming soon" notice with PayPal / WhatsApp instead.
-import type { CartLine } from "@/lib/cart";
-import { cleanShipping, newOrderRef, validateShipping, type ShippingDetails } from "@/lib/checkout";
+// POST /api/payments/hyp — starts a HYP credit-card payment for an order that
+// the checkout already saved (POST /api/orders). The amount and order number
+// come from the database row (priced on the server), never from the browser.
+//   body: { orderId, token, marketingOptIn }
+//   → { url } of HYP's secure payment page to redirect to.
+// After paying, HYP sends the customer to /api/payments/hyp/return (set in the
+// HYP portal as the "successful transaction" address), which verifies it.
+import { createHash, timingSafeEqual } from "node:crypto";
 import { createHypPaymentUrl, getHypConfig } from "@/lib/payments/hyp";
-import { priceCart } from "@/lib/pricing";
+import { DB_NOT_CONFIGURED, getSupabaseAdmin, serverError } from "@/lib/supabase-admin";
 
-interface HypCheckoutBody {
-  lines?: CartLine[];
-  shipping?: ShippingDetails;
+interface HypStartBody {
+  orderId?: string;
+  token?: string;
+  marketingOptIn?: boolean;
 }
 
+const UUID = /^[0-9a-f-]{36}$/i;
+const sameToken = (a: string, b: string) =>
+  timingSafeEqual(createHash("sha256").update(a).digest(), createHash("sha256").update(b).digest());
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const cfg = getHypConfig();
   if (!cfg) return json({ error: "not_configured" }, 503);
+  const db = getSupabaseAdmin();
+  if (!db) return json(DB_NOT_CONFIGURED, 503);
 
-  let body: HypCheckoutBody;
+  let body: HypStartBody;
   try {
-    body = (await request.json()) as HypCheckoutBody;
+    body = (await request.json()) as HypStartBody;
   } catch {
     return json({ error: "bad_request" }, 400);
   }
-
-  const lines = Array.isArray(body.lines)
-    ? body.lines
-        .filter((l) => typeof l?.slug === "string" && Number.isInteger(l.quantity) && l.quantity > 0 && l.quantity <= 20)
-        .map((l) => ({ slug: l.slug, quantity: l.quantity, color: l.color, size: l.size, offer: l.offer }))
-    : [];
-  const cart = priceCart(lines);
-  if (cart.lines.length === 0) return json({ error: "empty_cart" }, 400);
-
-  if (!body.shipping || Object.keys(validateShipping(body.shipping)).length > 0) {
-    return json({ error: "invalid_shipping" }, 400);
+  if (typeof body.orderId !== "string" || !UUID.test(body.orderId) || typeof body.token !== "string") {
+    return json({ error: "not_found" }, 404);
   }
-  const shipping = cleanShipping(body.shipping);
-  const orderRef = newOrderRef();
+
+  const { data: order } = await db
+    .from("orders")
+    .select("id, order_number, status, total, first_name, last_name, email, phone, city, address, access_token")
+    .eq("id", body.orderId)
+    .maybeSingle();
+  if (!order || !sameToken(body.token, order.access_token)) return json({ error: "not_found" }, 404);
+  if (order.status !== "pending_payment") return json({ error: "already_paid" }, 409);
+
+  if (typeof body.marketingOptIn === "boolean") {
+    await db.from("orders").update({ marketing_opt_in: body.marketingOptIn }).eq("id", order.id);
+  }
 
   try {
     const url = await createHypPaymentUrl(cfg, {
-      amount: cart.total,
-      orderRef,
-      info: `CU29 ${orderRef}`,
-      firstName: shipping.firstName,
-      lastName: shipping.lastName,
-      email: shipping.email,
-      phone: shipping.phone.replace(/\D/g, ""),
-      city: shipping.city,
-      street: shipping.address,
+      amount: Number(order.total),
+      orderRef: order.order_number,
+      info: `CU29 ${order.order_number}`,
+      firstName: order.first_name,
+      lastName: order.last_name,
+      email: order.email,
+      phone: String(order.phone).replace(/\D/g, ""),
+      city: order.city,
+      street: order.address,
     });
-    return json({ url, orderRef, total: cart.total });
+    return json({ url });
   } catch (err) {
-    console.error("[hyp]", err);
+    console.error("[hyp] sign failed", err);
     return json({ error: "hyp_failed" }, 502);
+  }
+}
+
+export async function POST(request: Request): Promise<Response> {
+  try {
+    return await handlePOST(request);
+  } catch (err) {
+    return serverError("payments/hyp", err);
   }
 }

@@ -2,7 +2,7 @@
 // Table-based HTML with inline styles so it renders in Gmail, Outlook and
 // Apple Mail. Every customer-provided value is HTML-escaped.
 import { BUSINESS, SUPPORT_EMAIL, SUPPORT_WHATSAPP_URL } from "../business";
-import type { OrderRow } from "../orders";
+import { paymentProvider, type OrderRow } from "../orders";
 
 const C = {
   page: "#FBF9F7",
@@ -223,14 +223,15 @@ export function customerEmail(order: OrderRow): { subject: string; html: string;
 
 export function adminEmail(order: OrderRow): { subject: string; html: string; text: string } {
   const subject = `הזמנה חדשה ב-CU29! (#${order.order_number}) - ₪${Number(order.total)}`;
+  const provider = paymentProvider(order);
   const review =
     order.status === "payment_review"
-      ? `<div style="background:#FDECEC;color:#8A1F1F;border-radius:12px;padding:12px 16px;font-family:${FONT};font-size:14px;margin-bottom:18px;">⚠️ הסכום שאושר ב-PayPal לא תאם את ההזמנה. יש לבדוק בחשבון PayPal לפני משלוח.</div>`
+      ? `<div style="background:#FDECEC;color:#8A1F1F;border-radius:12px;padding:12px 16px;font-family:${FONT};font-size:14px;margin-bottom:18px;">⚠️ הסכום שאושר ב-${provider} לא תאם את ההזמנה. יש לבדוק בחשבון ${provider} לפני משלוח.</div>`
       : "";
   const meta = [
-    ["תשלום", "PayPal"],
-    ...(order.paypal_order_id ? [["PayPal Order", order.paypal_order_id]] : []),
-    ...(order.paypal_capture_id ? [["PayPal Capture", order.paypal_capture_id]] : []),
+    ["תשלום", provider === "HYP" ? "כרטיס אשראי (HYP)" : "PayPal"],
+    ...(order.paypal_order_id ? [[provider === "HYP" ? "HYP עסקה" : "PayPal Order", order.paypal_order_id]] : []),
+    ...(order.paypal_capture_id ? [[provider === "HYP" ? "מספר אישור" : "PayPal Capture", order.paypal_capture_id]] : []),
     ["דיוור שיווקי", order.marketing_opt_in ? "מאשר/ת" : "לא"],
   ];
   const body = `
@@ -266,7 +267,7 @@ export function adminEmail(order: OrderRow): { subject: string; html: string; te
 
   const text = [
     subject,
-    order.status === "payment_review" ? "⚠️ הסכום ב-PayPal לא תאם את ההזמנה — לבדוק לפני משלוח." : "",
+    order.status === "payment_review" ? `⚠️ הסכום ב-${paymentProvider(order)} לא תאם את ההזמנה — לבדוק לפני משלוח.` : "",
     "",
     `לקוח: ${order.first_name} ${order.last_name}`,
     `טלפון: ${order.phone}`,

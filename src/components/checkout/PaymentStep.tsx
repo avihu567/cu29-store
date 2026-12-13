@@ -16,12 +16,15 @@ export default function PaymentStep({
   cart,
   shipping,
   orderRef,
+  savedOrder,
   hypEnabled,
   onPaid,
 }: {
   cart: PricedCart;
   shipping: ShippingDetails;
   orderRef: string;
+  /** The order saved in the database (needed for card payments through HYP). */
+  savedOrder?: { id: string; token: string } | null;
   hypEnabled: boolean;
   onPaid: (order: PaidOrder, marketingOptIn: boolean) => void;
 }) {
@@ -65,12 +68,16 @@ export default function PaymentStep({
 
   async function payWithHyp() {
     if (!requireTerms()) return;
+    if (!savedOrder) {
+      setHypState("error");
+      return;
+    }
     setHypState("loading");
     try {
       const res = await fetch("/api/payments/hyp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lines: cart.lines.map((l) => l.line), shipping }),
+        body: JSON.stringify({ orderId: savedOrder.id, token: savedOrder.token, marketingOptIn }),
       });
       const data = (await res.json()) as { url?: string };
       if (!res.ok || !data.url) throw new Error(`HYP ${res.status}`);

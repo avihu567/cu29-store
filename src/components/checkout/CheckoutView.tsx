@@ -242,6 +242,7 @@ export default function CheckoutView({
                 cart={cart}
                 shipping={shipping}
                 orderRef={orderRef}
+                savedOrder={savedOrder}
                 hypEnabled={hypEnabled}
                 onPaid={handlePaid}
               />

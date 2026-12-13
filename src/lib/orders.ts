@@ -49,6 +49,11 @@ export interface StockItem {
   quantity: number;
 }
 
+/** "PayPal" or "HYP": who processed the payment (for emails and admin). */
+export function paymentProvider(order: Pick<OrderRow, "payment_method">): string {
+  return order.payment_method === "hyp" ? "HYP" : "PayPal";
+}
+
 export interface OrderRow {
   id: string;
   order_number: string;
