@@ -30,10 +30,37 @@ type StandardEvent = "PageView" | "ViewContent" | "AddToCart" | "InitiateCheckou
 const gaItems = (contents: PixelContent[]): gtag.GaItem[] =>
   contents.map((c) => ({ item_id: c.id, quantity: c.quantity, ...(c.item_price !== undefined && { price: c.item_price }) }));
 
-function track(event: StandardEvent, params?: Record<string, unknown>) {
+function track(event: StandardEvent, params?: Record<string, unknown>, eventId?: string) {
   if (typeof window === "undefined" || typeof window.fbq !== "function") return;
-  if (params) window.fbq("track", event, params);
+  if (eventId) window.fbq("track", event, params ?? {}, { eventID: eventId });
+  else if (params) window.fbq("track", event, params);
   else window.fbq("track", event);
+}
+
+const isLiveSite = () => /^(www\.)?cu29ritual\.com$/.test(window.location.hostname);
+
+function newEventId(): string {
+  try {
+    return crypto.randomUUID();
+  } catch {
+    return `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+  }
+}
+
+/**
+ * Sends the server copy of an event (Meta Conversions API) with the pixel's
+ * event ID, so Meta counts it once. Live site only, like the pixel. Uses a
+ * beacon so it survives leaving the page (e.g. opening WhatsApp).
+ */
+function sendServerEvent(path: string, payload: Record<string, unknown>) {
+  if (typeof window === "undefined" || !isLiveSite()) return;
+  const body = JSON.stringify({ ...payload, sourceUrl: window.location.href });
+  try {
+    if (navigator.sendBeacon?.(path, new Blob([body], { type: "application/json" }))) return;
+  } catch {
+    // Fall back to fetch below.
+  }
+  fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => {});
 }
 
 /** PageView — fired by the base script on load and by PixelRouteTracker on navigation. */
@@ -73,17 +100,26 @@ export function addToCart({
   });
 }
 
-/** InitiateCheckout — /checkout opened with items, or an order starts on WhatsApp. */
+/**
+ * InitiateCheckout — /checkout opened with items, or an order starts on WhatsApp.
+ * Sent by the pixel and by the server (Conversions API) with one shared event ID.
+ */
 export function initiateCheckout({ contents, value }: { contents: PixelContent[]; value: number }) {
   gtag.beginCheckout(gaItems(contents), value);
-  track("InitiateCheckout", {
-    content_ids: contents.map((c) => c.id),
-    content_type: "product",
-    contents,
-    num_items: contents.reduce((n, c) => n + c.quantity, 0),
-    value,
-    currency: CURRENCY,
-  });
+  const eventId = newEventId();
+  track(
+    "InitiateCheckout",
+    {
+      content_ids: contents.map((c) => c.id),
+      content_type: "product",
+      contents,
+      num_items: contents.reduce((n, c) => n + c.quantity, 0),
+      value,
+      currency: CURRENCY,
+    },
+    eventId,
+  );
+  sendServerEvent("/api/meta/initiate-checkout", { eventId, contents, value });
 }
 
 /** Contact — the user opens a WhatsApp conversation. `value` = cart total when there is one. */
@@ -101,7 +137,7 @@ export function purchaseOnce(order: { contents: PixelContent[]; value: number; o
   // After a payment redirect the page is brand new and the tracking scripts may
   // still be loading: wait for them briefly (up to ~6s) instead of losing the sale.
   if (typeof window.fbq !== "function" || typeof window.gtag !== "function") {
-    const offLiveSite = !/^(www\.)?cu29ritual\.com$/.test(window.location.hostname);
+    const offLiveSite = !isLiveSite();
     if (!offLiveSite && attempt < 24) {
       window.setTimeout(() => purchaseOnce(order, attempt + 1), 250);
       return;
