@@ -7,7 +7,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BUSINESS, MEDICAL_DISCLAIMER, SUPPORT_WHATSAPP_URL } from "@/lib/business";
-import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from "@/lib/shipping";
+import { SHIPPING_FEE } from "@/lib/shipping";
 
 export const TERMS_UPDATED = "13.12.2026";
 
@@ -130,8 +130,8 @@ const sections: Omit<TermsSection, "number">[] = [
           עסקים הם ימים א&apos;–ה&apos;, לא כולל ערבי חג, חגים ושבתות.
         </li>
         <li>
-          <strong>עלות משלוח:</strong> {SHIPPING_FEE} ₪ להזמנה. <strong>משלוח חינם</strong>{" "}
-          בהזמנה בסך {FREE_SHIPPING_THRESHOLD} ₪ ומעלה.
+          <strong>עלות משלוח:</strong> <strong>משלוח חינם</strong> בכל הזמנה הכוללת בקבוק. הזמנה
+          ללא בקבוק (אביזרים בלבד) – {SHIPPING_FEE} ₪.
         </li>
         <li>
           <strong>אזורי חלוקה:</strong> משלוחים לכל רחבי הארץ. בישובים מרוחקים או באזורים

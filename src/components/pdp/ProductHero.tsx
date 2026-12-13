@@ -29,10 +29,7 @@ import { SLEEVE_HERO, bottleVariantImages, ringImages, sleeveImages } from "@/li
 import MiniCart from "./MiniCart";
 import NotifyForm from "./NotifyForm";
 import StarRating from "./StarRating";
-import {
-  DELIVERY_TIME,
-  FREE_SHIPPING_THRESHOLD,
-} from "@/lib/shipping";
+import { DELIVERY_TIME } from "@/lib/shipping";
 
 interface Props {
   /** Size variants of the product family (or just the product itself). */
@@ -529,7 +526,7 @@ export default function ProductHero({
             </Link>
             <span aria-hidden="true">·</span>
             <Link href="/shipping" className="underline-offset-4 hover:text-copper-deep hover:underline">
-              משלוח חינם מעל ₪{FREE_SHIPPING_THRESHOLD}
+              משלוח חינם בכל קניית בקבוק
             </Link>
           </p>
           )}

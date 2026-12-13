@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import BrandMark from "@/components/BrandMark";
+import HeroCarousel from "@/components/HeroCarousel";
 import LifestylePhoto from "@/components/LifestylePhoto";
+import { LIFESTYLE } from "@/lib/variant-images";
 import StudioGallery from "@/components/StudioGallery";
 import OrganicDivider from "@/components/OrganicDivider";
-import ProductArt from "@/components/ProductArt";
 import ProductCard from "@/components/ProductCard";
 import Reviews from "@/components/Reviews";
 import FaqSection from "@/components/FaqSection";
@@ -37,7 +38,6 @@ export default function Home() {
   const fromPrice = Math.min(
     ...products.filter((p) => p.ringColors && isPurchasable(p) && p.price !== undefined).map((p) => p.price as number),
   );
-  const heroPhoto = getLifestyleImage("hero");
   const philosophyPhoto = getLifestyleImage("philosophy");
   const bannerPhoto = getLifestyleImage("banner");
 
@@ -83,20 +83,9 @@ export default function Home() {
               className="absolute -inset-4 -z-10 translate-x-[-4%] translate-y-[5%] bg-cream sm:-inset-6"
               style={{ borderRadius: "46% 54% 42% 58% / 52% 44% 56% 48%" }}
             />
-            <div className="relative aspect-[4/5] h-[30svh] overflow-hidden bg-cream shadow-[var(--shadow-lift)] sm:h-auto" style={{ borderRadius: "var(--radius-organic)" }}>
-              {heroPhoto ? (
-                <LifestylePhoto
-                  src={heroPhoto}
-                  alt={getLifestyleAlt("hero")}
-                  sizes="(min-width: 1024px) 45vw, 90vw"
-                  priority
-                  tint={false}
-                />
-              ) : (
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <ProductArt variant="bottle" ringColor="#9A3A06" className="h-[78%] w-auto drop-shadow-[18px_30px_28px_rgba(91,63,44,0.3)]" />
-                </div>
-              )}
+            {/* Rotating studio photos (white background, never cropped) */}
+            <div className="relative aspect-[4/3] h-[30svh] overflow-hidden bg-white shadow-[var(--shadow-lift)] sm:h-auto" style={{ borderRadius: "var(--radius-organic)" }}>
+              <HeroCarousel slides={[LIFESTYLE.family5, LIFESTYLE.bottleRings, LIFESTYLE.bottleBox]} />
             </div>
 
 

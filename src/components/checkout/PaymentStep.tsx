@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useId, useRef, useState } from "react";
 import { shippingLines, type ShippingDetails } from "@/lib/checkout";
 import * as fpixel from "@/lib/fpixel";
-import { buildOrderMessage, type PricedCart } from "@/lib/pricing";
+import { buildOrderMessage, type GiftSleeveChoice, type PricedCart } from "@/lib/pricing";
 import { formatPrice, whatsappLink } from "@/lib/products";
 import { WhatsAppIcon } from "../icons";
 import { ANY_CARD_TEXT, CardIcons, LockIcon, MastercardIcon, PayPalWordmark, VisaIcon } from "./CardIcons";
@@ -15,6 +15,7 @@ type Method = "paypal" | "card";
 export default function PaymentStep({
   cart,
   shipping,
+  giftSleeve,
   orderRef,
   savedOrder,
   hypEnabled,
@@ -22,6 +23,7 @@ export default function PaymentStep({
 }: {
   cart: PricedCart;
   shipping: ShippingDetails;
+  giftSleeve?: GiftSleeveChoice;
   orderRef: string;
   /** The order saved in the database (needed for card payments through HYP). */
   savedOrder?: { id: string; token: string } | null;
@@ -40,6 +42,7 @@ export default function PaymentStep({
   const errorId = useId();
 
   const message = buildOrderMessage(cart, {
+    giftSleeve,
     footer: [
       "",
       "פרטי משלוח:",
@@ -189,6 +192,7 @@ export default function PaymentStep({
           <PayPalCheckout
             cart={cart}
             shipping={shipping}
+            giftSleeve={giftSleeve}
             orderRef={orderRef}
             marketingOptIn={marketingOptIn}
             onPaid={(order) => onPaid(order, marketingOptIn)}

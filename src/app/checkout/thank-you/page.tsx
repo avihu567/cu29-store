@@ -8,7 +8,7 @@ import { Suspense } from "react";
 import PaidOrderEffects from "@/components/checkout/PaidOrderEffects";
 import { WhatsAppIcon } from "@/components/icons";
 import { Container } from "@/components/ui";
-import type { OrderItem } from "@/lib/orders";
+import { orderDiscount, type OrderItem } from "@/lib/orders";
 import { formatPrice, whatsappLink } from "@/lib/products";
 import { DELIVERY_TIME } from "@/lib/shipping";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
@@ -45,7 +45,7 @@ async function Result({ searchParams }: { searchParams: Promise<Search> }) {
 
   const { data: order } = await db
     .from("orders")
-    .select("order_number, status, access_token, first_name, last_name, city, address, phone, email, items, shipping, total")
+    .select("order_number, status, access_token, first_name, last_name, city, address, phone, email, items, gift_sleeve, subtotal, shipping, total")
     .eq("order_number", orderNumber)
     .maybeSingle();
   if (!order || !sameToken(token, order.access_token) || order.status === "pending_payment" || order.status === "cancelled") {
@@ -116,6 +116,16 @@ async function Result({ searchParams }: { searchParams: Promise<Search> }) {
                 {i.freeRing && <span className="block text-xs text-copper-dark">🎁 טבעת נשיאה · {i.freeRing} — מתנה</span>}
               </li>
             ))}
+            {order.gift_sleeve && (
+              <li className="text-copper-dark">
+                🎁 שרוול קירור במתנה · {order.gift_sleeve.size} · {order.gift_sleeve.colorName}
+              </li>
+            )}
+            {orderDiscount(order) > 0 && (
+              <li className="border-t border-line/70 pt-2.5 text-copper-deep">
+                הנחת 10%: -{formatPrice(orderDiscount(order))}
+              </li>
+            )}
             <li className="border-t border-line/70 pt-2.5 text-stone">
               משלוח: {Number(order.shipping) === 0 ? "חינם" : formatPrice(Number(order.shipping))}
             </li>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import type { ShippingDetails } from "@/lib/checkout";
 import * as fpixel from "@/lib/fpixel";
-import { lineOptions, pixelContents, type PricedCart } from "@/lib/pricing";
+import { lineOptions, pixelContents, type GiftSleeveChoice, type PricedCart } from "@/lib/pricing";
 import { formatPrice, whatsappLink } from "@/lib/products";
 import { DELIVERY_TIME } from "@/lib/shipping";
 import { WhatsAppIcon } from "../icons";
@@ -15,10 +15,11 @@ export interface ConfirmedOrder {
   orderRef: string;
   shipping: ShippingDetails;
   cart: PricedCart;
+  giftSleeve?: GiftSleeveChoice;
 }
 
 export default function OrderConfirmation({ order }: { order: ConfirmedOrder }) {
-  const { orderId, orderRef, shipping, cart } = order;
+  const { orderId, orderRef, shipping, cart, giftSleeve } = order;
 
   // Meta Purchase: only here, on the confirmation screen; once per order
   // (ref = this render cycle, localStorage = refreshes and revisits).
@@ -100,6 +101,16 @@ export default function OrderConfirmation({ order }: { order: ConfirmedOrder }) 
                 {l.freeRing && <span className="block text-xs text-copper-dark">🎁 טבעת נשיאה · {l.freeRing} — מתנה</span>}
               </li>
             ))}
+            {giftSleeve && (
+              <li className="text-copper-dark">
+                🎁 שרוול קירור במתנה · {giftSleeve.size} · {giftSleeve.colorName}
+              </li>
+            )}
+            {cart.discount > 0 && (
+              <li className="border-t border-line/70 pt-2.5 text-copper-deep">
+                הנחת 10%: -{formatPrice(cart.discount)}
+              </li>
+            )}
             <li className="border-t border-line/70 pt-2.5 text-stone">
               משלוח: {cart.shipping === 0 ? "חינם" : formatPrice(cart.shipping)}
             </li>

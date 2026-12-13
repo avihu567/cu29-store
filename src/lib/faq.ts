@@ -3,7 +3,7 @@
 // sizes never go stale. Wellness wording only — no medical claims.
 import { RING_PRICE, SLEEVE_BUMP_PRICE, SLEEVE_PRICE } from "./offers";
 import { formatPrice, getProduct } from "./products";
-import { DELIVERY_TIME, FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from "./shipping";
+import { DELIVERY_TIME, SHIPPING_FEE } from "./shipping";
 
 export interface FaqItem {
   q: string;
@@ -19,7 +19,7 @@ function sizesAnswer(): string {
     const d = p.dimensions;
     return [`${d.volumeMl} מ״ל – גובה ${d.heightCm} ס״מ, קוטר ${d.diameterCm} ס״מ, ${formatPrice(p.price)}`];
   });
-  return `${rows.join("; ")}. כל בקבוק מגיע עם טבעת נשיאה מסיליקון במתנה (פחם או ורוד עתיק, בשווי ${formatPrice(RING_PRICE)}). שרוול קירור תואם מידה עולה ${formatPrice(SLEEVE_PRICE)}, או ${formatPrice(SLEEVE_BUMP_PRICE)} בקנייה יחד עם בקבוק.`;
+  return `${rows.join("; ")}. כל בקבוק מגיע עם טבעת נשיאה מסיליקון במתנה (פחם או ורוד עתיק, בשווי ${formatPrice(RING_PRICE)}). שרוול קירור תואם מידה עולה ${formatPrice(SLEEVE_PRICE)}, או ${formatPrice(SLEEVE_BUMP_PRICE)} בקנייה יחד עם בקבוק, ובקניית שני בקבוקים מקבלים שרוול אחד במתנה.`;
 }
 
 export function buyerFaq(): FaqItem[] {
@@ -44,7 +44,7 @@ export function buyerFaq(): FaqItem[] {
     },
     {
       q: "כמה זמן לוקח המשלוח ומה העלות?",
-      a: `${DELIVERY_TIME}, עד הבית או לנקודת חלוקה בכל הארץ (אין איסוף עצמי). המשלוח עולה ${formatPrice(SHIPPING_FEE)}, ובהזמנה מעל ${formatPrice(FREE_SHIPPING_THRESHOLD)} הוא חינם.`,
+      a: `${DELIVERY_TIME}, עד הבית או לנקודת חלוקה בכל הארץ (אין איסוף עצמי). המשלוח חינם בכל הזמנה שיש בה בקבוק; הזמנה של אביזרים בלבד עולה ${formatPrice(SHIPPING_FEE)} משלוח.`,
       href: "/shipping",
     },
     {

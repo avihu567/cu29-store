@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { clearCart, useCart, type CartLine } from "@/lib/cart";
+import { clearCart, useCart, useGiftSleevePick, type CartLine, type GiftSleevePick } from "@/lib/cart";
 import {
   cleanShipping,
   EMPTY_SHIPPING,
@@ -12,10 +12,11 @@ import {
   type ShippingField,
 } from "@/lib/checkout";
 import * as fpixel from "@/lib/fpixel";
-import { pixelContents, priceCart } from "@/lib/pricing";
+import { pixelContents, priceCart, resolveGiftSleeve } from "@/lib/pricing";
 import { ButtonLink } from "../ui";
 import { AnyCardNote, LockIcon, PayPalWordmark } from "./CardIcons";
 import { WhatsAppIcon } from "../icons";
+import CheckoutOfferPopup from "./CheckoutOfferPopup";
 import OrderConfirmation, { type ConfirmedOrder } from "./OrderConfirmation";
 import OrderSummary from "./OrderSummary";
 import PaymentStep from "./PaymentStep";
@@ -36,7 +37,7 @@ interface SavedOrder {
  */
 async function saveOrder(
   existing: SavedOrder | null,
-  payload: { lines: CartLine[]; shipping: ShippingDetails },
+  payload: { lines: CartLine[]; shipping: ShippingDetails; giftPick: GiftSleevePick },
 ): Promise<SavedOrder | null> {
   try {
     const res = await fetch(existing ? `/api/orders/${existing.id}` : "/api/orders", {
@@ -73,7 +74,10 @@ export default function CheckoutView({
   hypEnabled: boolean;
 }) {
   const cartLines = useCart();
+  const giftPick = useGiftSleevePick();
   const cart = priceCart(cartLines);
+  const gift = resolveGiftSleeve(cart, giftPick);
+  const giftSleeve = gift?.active ? { size: gift.size, colorName: gift.colorName } : undefined;
 
   const [step, setStep] = useState<Step>("shipping");
   const [shipping, setShipping] = useState<ShippingDetails>(EMPTY_SHIPPING);
@@ -135,6 +139,7 @@ export default function CheckoutView({
     const saved = await saveOrder(savedOrder, {
       lines: cartLines,
       shipping: clean,
+      giftPick,
     });
     savingRef.current = false;
     setSaving(false);
@@ -161,7 +166,7 @@ export default function CheckoutView({
         }),
       }).catch((err) => console.error("[checkout] could not mark order paid", err));
     }
-    setConfirmed({ ...order, orderRef, shipping, cart });
+    setConfirmed({ ...order, orderRef, shipping, cart, giftSleeve });
     clearCart();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -170,11 +175,12 @@ export default function CheckoutView({
 
   return (
     <>
+    <CheckoutOfferPopup cart={cart} />
     <AnyCardNote className="mt-6 rounded-2xl bg-paper/80 px-4 py-3 ring-1 ring-line/60" />
     <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1.45fr] lg:gap-12">
       {/* Order summary first: top on mobile, first (right) column on desktop */}
       <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
-        <OrderSummary cart={cart} images={images} />
+        <OrderSummary cart={cart} gift={gift} images={images} />
       </div>
 
       <div className="min-w-0 space-y-6">
@@ -241,6 +247,7 @@ export default function CheckoutView({
               <PaymentStep
                 cart={cart}
                 shipping={shipping}
+                giftSleeve={giftSleeve}
                 orderRef={orderRef}
                 savedOrder={savedOrder}
                 hypEnabled={hypEnabled}

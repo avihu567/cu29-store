@@ -2,7 +2,7 @@
 // Client-safe (no secrets) — used by the API routes and the admin dashboard.
 import type { CartLine } from "./cart";
 import { SLEEVE_SLUG } from "./offers";
-import { isBottle, lineOptions, type PricedCart } from "./pricing";
+import { isBottle, lineOptions, type PricedCart, type ResolvedGiftSleeve } from "./pricing";
 
 export type OrderStatus = "pending_payment" | "paid" | "payment_review" | "shipped" | "delivered" | "cancelled";
 
@@ -47,6 +47,14 @@ export interface OrderGiftSleeve {
 export interface StockItem {
   sku: string;
   quantity: number;
+}
+
+/**
+ * The automatic order discount, derived from the stored amounts
+ * (subtotal − discount + shipping = total), so no extra column is needed.
+ */
+export function orderDiscount(order: Pick<OrderRow, "subtotal" | "shipping" | "total">): number {
+  return Math.max(0, Math.round((Number(order.subtotal) + Number(order.shipping) - Number(order.total)) * 100) / 100);
 }
 
 /** "PayPal" or "HYP": who processed the payment (for emails and admin). */
@@ -124,13 +132,14 @@ export function orderItems(cart: PricedCart): OrderItem[] {
   }));
 }
 
-/** What leaves the shelf when the order is paid: bottles and sleeves. */
-export function stockItems(cart: PricedCart): StockItem[] {
+/** What leaves the shelf when the order is paid: bottles, sleeves and the gift sleeve. */
+export function stockItems(cart: PricedCart, gift?: ResolvedGiftSleeve): StockItem[] {
   const out: StockItem[] = [];
   for (const l of cart.lines) {
     if (isBottle(l.product)) out.push({ sku: l.product.slug, quantity: l.line.quantity });
     else if (l.product.slug === SLEEVE_SLUG) out.push({ sku: sleeveSku(l.line.size, l.line.color), quantity: l.line.quantity });
   }
+  if (gift?.active) out.push({ sku: sleeveSku(gift.size, gift.colorId), quantity: 1 });
   return out;
 }
 

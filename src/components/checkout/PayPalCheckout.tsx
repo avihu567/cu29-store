@@ -4,7 +4,7 @@ import { PayPalButtons, PayPalScriptProvider, usePayPalScriptReducer } from "@pa
 import { useState } from "react";
 import type { ShippingDetails } from "@/lib/checkout";
 import { buildPayPalOrder, PAYPAL_CLIENT_ID } from "@/lib/payments/paypal";
-import type { PricedCart } from "@/lib/pricing";
+import type { GiftSleeveChoice, PricedCart } from "@/lib/pricing";
 
 export interface PaidOrder {
   /** PayPal order ID. */
@@ -34,12 +34,14 @@ function ScriptStatus() {
 export default function PayPalCheckout({
   cart,
   shipping,
+  giftSleeve,
   orderRef,
   marketingOptIn,
   onPaid,
 }: {
   cart: PricedCart;
   shipping: ShippingDetails;
+  giftSleeve?: GiftSleeveChoice;
   orderRef: string;
   marketingOptIn: boolean;
   onPaid: (order: PaidOrder) => void;
@@ -72,10 +74,10 @@ export default function PayPalCheckout({
         <div className={processing ? "pointer-events-none opacity-40" : undefined}>
           <PayPalButtons
             style={{ layout: "vertical", shape: "pill", color: "black", label: "pay", height: 48 }}
-            forceReRender={[cart.total, orderRef, marketingOptIn]}
+            forceReRender={[cart.total, orderRef, marketingOptIn, giftSleeve?.size, giftSleeve?.colorName]}
             createOrder={async (_data, actions) => {
               setError(null);
-              const args = { cart, shipping, orderRef, marketingOptIn };
+              const args = { cart, shipping, giftSleeve, orderRef, marketingOptIn };
               try {
                 return await actions.order.create(buildPayPalOrder(args));
               } catch (err) {
