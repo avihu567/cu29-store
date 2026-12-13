@@ -118,7 +118,7 @@ function itemsTable(order: OrderRow): string {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="rtl">
     ${rows}${gift}
     ${line("סכום ביניים", ils(order.subtotal))}
-    ${orderDiscount(order) > 0 ? line("הנחת 10%", `-${ils(orderDiscount(order))}`) : ""}
+    ${orderDiscount(order) > 0 ? line("קופון RITUAL10 (10%)", `-${ils(orderDiscount(order))}`) : ""}
     ${line("משלוח", Number(order.shipping) === 0 ? "חינם" : ils(order.shipping))}
     ${line("סה״כ שולם", ils(order.total), true)}
   </table>`;
@@ -203,7 +203,7 @@ export function customerEmail(order: OrderRow): { subject: string; html: string;
     ),
     ...(order.gift_sleeve ? [`• שרוול קירור במתנה — ${order.gift_sleeve.size} · ${order.gift_sleeve.colorName}`] : []),
     `סכום ביניים: ${ils(order.subtotal)}`,
-    ...(orderDiscount(order) > 0 ? [`הנחת 10%: -${ils(orderDiscount(order))}`] : []),
+    ...(orderDiscount(order) > 0 ? [`קופון RITUAL10 (10%): -${ils(orderDiscount(order))}`] : []),
     `משלוח: ${Number(order.shipping) === 0 ? "חינם" : ils(order.shipping)}`,
     `סה״כ שולם: ${ils(order.total)}`,
     "",
@@ -283,7 +283,7 @@ export function adminEmail(order: OrderRow): { subject: string; html: string; te
         `• ${i.name} × ${i.quantity} — ${ils(i.total)}${i.options.length ? ` (${i.options.join(" · ")})` : ""}${i.freeRing ? ` + טבעת ${i.freeRing}` : ""}`,
     ),
     ...(order.gift_sleeve ? [`• שרוול מתנה — ${order.gift_sleeve.size} · ${order.gift_sleeve.colorName}`] : []),
-    ...(orderDiscount(order) > 0 ? [`הנחת 10%: -${ils(orderDiscount(order))}`] : []),
+    ...(orderDiscount(order) > 0 ? [`קופון RITUAL10 (10%): -${ils(orderDiscount(order))}`] : []),
     `משלוח: ${Number(order.shipping) === 0 ? "חינם" : ils(order.shipping)}`,
     `סה״כ: ${ils(order.total)}`,
     "",
@@ -372,4 +372,102 @@ export function cancellationCustomerEmail(r: CancellationRequest) {
     `שאלות: ${SUPPORT_EMAIL} · ${SUPPORT_WHATSAPP}`,
   ].join("\n");
   return { subject, html: shell(subject, `אסמכתא ${r.reference}`, body), text };
+}
+
+// ───────────────────────── marketing (newsletter + cart reminder) ─────────────────────────
+// Israeli anti-spam law (Communications Law §30A): marketing emails start the
+// subject with "פרסומת", identify the sender and offer a one-click way out.
+
+const marketingFooter = (unsubscribeUrl: string) => `
+    <tr><td style="background:${C.page};border-top:1px solid ${C.tint};padding:22px 32px;" align="center">
+      <p style="font-family:${FONT};font-size:12px;color:${C.muted};line-height:1.8;margin:0;">
+        ${esc(BUSINESS.brand)} – ${esc(BUSINESS.legalName)} · ${esc(BUSINESS.idLabel)} ${esc(BUSINESS.id)} · ${esc(BUSINESS.address)}<br>
+        <a href="mailto:${SUPPORT_EMAIL}" style="color:${C.copperText};" dir="ltr">${SUPPORT_EMAIL}</a>
+      </p>
+      <p style="font-family:${FONT};font-size:12px;color:${C.muted};margin:10px 0 0;">
+        לא רוצים לקבל מאיתנו מיילים? <a href="${esc(unsubscribeUrl)}" style="color:${C.copperText};">להסרה מרשימת התפוצה</a>
+      </p>
+    </td></tr>`;
+
+export function welcomeEmail({ couponCode, unsubscribeUrl }: { couponCode: string; unsubscribeUrl: string }) {
+  const subject = `פרסומת: ברוכים הבאים לריטואל – 10% הנחה מחכים לכם | CU29`;
+  const shopUrl = `${SITE}/shop?utm_source=newsletter&utm_medium=email&utm_campaign=welcome`;
+  const body = `
+    <tr><td class="pad" style="padding:38px 40px 10px;" align="right">
+      <div class="h1" style="font-family:${FONT};font-size:26px;color:${C.brown};font-weight:500;">ברוכים הבאים לריטואל</div>
+      <p style="font-family:${FONT};font-size:15px;color:${C.muted};line-height:1.9;margin:12px 0 0;">
+        תודה שהצטרפתם. מעכשיו תקבלו מאיתנו מדי פעם השראה לטקס הבוקר, טיפים לשמירה על הנחושת והטבות לחברי הרשימה בלבד.
+        וכמו שהבטחנו – 10% הנחה על ההזמנה הראשונה שלכם:
+      </p>
+    </td></tr>
+    <tr><td class="pad" style="padding:18px 40px 6px;" align="center">
+      <div style="display:inline-block;border:1.5px dashed ${C.copper};border-radius:14px;padding:16px 30px;background:${C.tint};">
+        <div style="font-family:${FONT};font-size:12px;letter-spacing:2px;color:${C.copperText};">קוד הקופון שלכם</div>
+        <div style="font-family:${FONT};font-size:30px;letter-spacing:5px;color:${C.brown};font-weight:600;margin-top:6px;" dir="ltr">${esc(couponCode)}</div>
+      </div>
+      <p style="font-family:${FONT};font-size:13px;color:${C.muted};margin:12px 0 0;">מזינים את הקוד בסל הקניות או בעמוד התשלום. תקף להזמנה הראשונה.</p>
+    </td></tr>
+    <tr><td class="pad" style="padding:22px 40px 34px;" align="center">${button(shopUrl, "לבחירת בקבוק")}</td></tr>
+    ${marketingFooter(unsubscribeUrl)}`;
+  const text = [
+    "ברוכים הבאים לריטואל של CU29.",
+    `קוד הקופון שלכם: ${couponCode} – 10% הנחה על ההזמנה הראשונה.`,
+    `לבחירת בקבוק: ${shopUrl}`,
+    "",
+    `להסרה מרשימת התפוצה: ${unsubscribeUrl}`,
+  ].join("\n");
+  return { subject, html: shell(subject, `קוד ${couponCode} – 10% הנחה על ההזמנה הראשונה`, body), text };
+}
+
+export interface CartReminderItem {
+  name: string;
+  quantity: number;
+  options: string[];
+}
+
+export function cartReminderEmail({
+  firstName,
+  items,
+  total,
+  restoreUrl,
+  unsubscribeUrl,
+}: {
+  firstName: string;
+  items: CartReminderItem[];
+  total: number;
+  restoreUrl: string;
+  unsubscribeUrl: string;
+}) {
+  const subject = `פרסומת: הבקבוק שלכם עדיין מחכה | CU29`;
+  const hello = firstName ? `${esc(firstName)}, ` : "";
+  const rows = items
+    .map(
+      (i) => `<tr><td style="padding:8px 0;border-bottom:1px solid ${C.tint};font-family:${FONT};font-size:14px;color:${C.brown};" align="right">
+        ${esc(i.name)} × ${esc(i.quantity)}${i.options.length ? `<div style="font-size:12px;color:${C.muted};">${esc(i.options.join(" · "))}</div>` : ""}
+      </td></tr>`,
+    )
+    .join("");
+  const body = `
+    <tr><td class="pad" style="padding:38px 40px 10px;" align="right">
+      <div class="h1" style="font-family:${FONT};font-size:24px;color:${C.brown};font-weight:500;">${hello}שמרנו לכם את ההזמנה</div>
+      <p style="font-family:${FONT};font-size:15px;color:${C.muted};line-height:1.9;margin:12px 0 0;">
+        התחלתם הזמנה ב-CU29 ולא הספקתם לסיים. הכל נשמר – אפשר להמשיך בדיוק מאיפה שעצרתם, במשלוח חינם עד הבית.
+      </p>
+    </td></tr>
+    <tr><td class="pad" style="padding:10px 40px 4px;" align="right">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="rtl">${rows}
+        <tr><td style="padding:12px 0 0;font-family:${FONT};font-size:15px;color:${C.brown};font-weight:600;" align="right">סה״כ: ${ils(total)}</td></tr>
+      </table>
+    </td></tr>
+    <tr><td class="pad" style="padding:24px 40px 34px;" align="center">${button(restoreUrl, "להשלמת ההזמנה")}</td></tr>
+    ${marketingFooter(unsubscribeUrl)}`;
+  const text = [
+    `${firstName ? `${firstName}, ` : ""}שמרנו לכם את ההזמנה ב-CU29.`,
+    ...items.map((i) => `• ${i.name} × ${i.quantity}`),
+    `סה״כ: ${ils(total)}`,
+    `להשלמת ההזמנה: ${restoreUrl}`,
+    "",
+    `להסרה: ${unsubscribeUrl}`,
+  ].join("\n");
+  return { subject, html: shell(subject, "ההזמנה שלכם שמורה – אפשר להמשיך מאיפה שעצרתם", body), text };
 }

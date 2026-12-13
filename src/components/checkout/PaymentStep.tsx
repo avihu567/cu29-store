@@ -67,6 +67,13 @@ export default function PaymentStep({
       return;
     }
     fpixel.contact(cart.total);
+    // Ordered on WhatsApp: no abandoned-cart reminder for this email.
+    fetch("/api/checkout-draft", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "recovered", email: shipping.email }),
+      keepalive: true,
+    }).catch(() => {});
   }
 
   async function payWithHyp() {

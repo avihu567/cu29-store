@@ -108,7 +108,7 @@ export default function OrderConfirmation({ order }: { order: ConfirmedOrder }) 
             )}
             {cart.discount > 0 && (
               <li className="border-t border-line/70 pt-2.5 text-copper-deep">
-                הנחת 10%: -{formatPrice(cart.discount)}
+                קופון RITUAL10 (10%): -{formatPrice(cart.discount)}
               </li>
             )}
             <li className="border-t border-line/70 pt-2.5 text-stone">

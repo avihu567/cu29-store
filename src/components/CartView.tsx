@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
-import { lineKey, setGiftSleevePick, setQuantity, useCart, useGiftSleevePick } from "@/lib/cart";
+import { lineKey, setGiftSleevePick, setQuantity, useCart, useCoupon, useGiftSleevePick } from "@/lib/cart";
+import CouponField from "./CouponField";
 import { formatPrice, getProduct, SLEEVE_COLORS, whatsappLink } from "@/lib/products";
 import {
   FREE_RING_VALUE,
@@ -37,7 +38,7 @@ export default function CartView({
   const marketingId = useId();
   const errorId = useId();
 
-  const cart = priceCart(useCart());
+  const cart = priceCart(useCart(), { coupon: useCoupon() });
   const sleeve = getProduct(SLEEVE_SLUG);
   // Gift sleeve (tier 2) choice, shared with /checkout; size defaults to the first bottle's size.
   const gift = resolveGiftSleeve(cart, useGiftSleevePick());
@@ -264,6 +265,8 @@ export default function CartView({
             </div>
           )}
         </dl>
+
+        <CouponField note="קוד RITUAL10 – 10% הנחה על ההזמנה הראשונה" />
 
         <ShippingProgress cart={cart} />
 

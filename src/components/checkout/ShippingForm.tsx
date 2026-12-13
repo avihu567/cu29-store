@@ -32,12 +32,15 @@ export default function ShippingForm({
   errors,
   onChange,
   onSubmit,
+  onEmailBlur,
   submitting = false,
 }: {
   values: ShippingDetails;
   errors: ShippingErrors;
   onChange: (name: ShippingField, value: string) => void;
   onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
+  /** Called when the email field loses focus (abandoned-checkout capture). */
+  onEmailBlur?: () => void;
   submitting?: boolean;
 }) {
   return (
@@ -62,6 +65,7 @@ export default function ShippingForm({
                 required
                 value={values[f.name] ?? ""}
                 onChange={(e) => onChange(f.name, e.target.value)}
+                onBlur={f.name === "email" ? onEmailBlur : undefined}
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? `${fieldId(f.name)}-error` : undefined}
                 className={`${inputClass} ${f.ltr ? "text-end" : ""} ${error ? "border-red-600/70" : "border-line focus:border-copper/60"}`}
@@ -69,6 +73,11 @@ export default function ShippingForm({
               {error && (
                 <p id={`${fieldId(f.name)}-error`} className="mt-1.5 text-xs text-red-700">
                   {error}
+                </p>
+              )}
+              {f.name === "email" && !error && (
+                <p className="mt-1.5 text-xs leading-5 text-stone">
+                  לאישור ההזמנה. אם ההזמנה לא תושלם, נשלח תזכורת אחת למייל – אפשר לבטל בכל עת.
                 </p>
               )}
             </div>

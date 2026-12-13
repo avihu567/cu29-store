@@ -1,7 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { clearCart, useCart, useGiftSleevePick, type CartLine, type GiftSleevePick } from "@/lib/cart";
+import {
+  clearCart,
+  replaceCart,
+  setCoupon,
+  useCart,
+  useCoupon,
+  useGiftSleevePick,
+  type CartLine,
+  type GiftSleevePick,
+} from "@/lib/cart";
+import CouponField from "../CouponField";
 import {
   cleanShipping,
   EMPTY_SHIPPING,
@@ -16,7 +26,6 @@ import { pixelContents, priceCart, resolveGiftSleeve } from "@/lib/pricing";
 import { ButtonLink } from "../ui";
 import { AnyCardNote, LockIcon, PayPalWordmark } from "./CardIcons";
 import { WhatsAppIcon } from "../icons";
-import CheckoutOfferPopup from "./CheckoutOfferPopup";
 import OrderConfirmation, { type ConfirmedOrder } from "./OrderConfirmation";
 import OrderSummary from "./OrderSummary";
 import PaymentStep from "./PaymentStep";
@@ -37,20 +46,35 @@ interface SavedOrder {
  */
 async function saveOrder(
   existing: SavedOrder | null,
-  payload: { lines: CartLine[]; shipping: ShippingDetails; giftPick: GiftSleevePick },
-): Promise<SavedOrder | null> {
+  payload: { lines: CartLine[]; shipping: ShippingDetails; giftPick: GiftSleevePick; coupon?: string | null },
+): Promise<{ saved: SavedOrder | null; couponApplied: boolean }> {
   try {
     const res = await fetch(existing ? `/api/orders/${existing.id}` : "/api/orders", {
       method: existing ? "PATCH" : "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(existing ? { action: "update", token: existing.token, ...payload } : payload),
     });
-    if (!res.ok) return existing && res.status === 409 ? null : existing;
-    const data = (await res.json()) as { id: string; orderNumber: string; token?: string };
-    return { id: data.id, orderNumber: data.orderNumber, token: data.token ?? existing?.token ?? "" };
+    if (!res.ok) return { saved: existing && res.status === 409 ? null : existing, couponApplied: Boolean(payload.coupon) };
+    const data = (await res.json()) as { id: string; orderNumber: string; token?: string; couponApplied?: boolean };
+    return {
+      saved: { id: data.id, orderNumber: data.orderNumber, token: data.token ?? existing?.token ?? "" },
+      couponApplied: data.couponApplied ?? false,
+    };
   } catch {
-    return existing;
+    return { saved: existing, couponApplied: Boolean(payload.coupon) };
   }
+}
+
+/** Abandoned-checkout capture: the email (and what's in the cart) as soon as it's typed. */
+function saveCheckoutDraft(payload: { email: string; fullName: string; phone: string; lines: CartLine[]; coupon: string | null }) {
+  fetch("/api/checkout-draft", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    keepalive: true,
+  }).catch(() => {
+    // Best effort only: never interrupts checkout.
+  });
 }
 
 function StepBadge({ n, done, active }: { n: number; done: boolean; active: boolean }) {
@@ -75,7 +99,8 @@ export default function CheckoutView({
 }) {
   const cartLines = useCart();
   const giftPick = useGiftSleevePick();
-  const cart = priceCart(cartLines);
+  const coupon = useCoupon();
+  const cart = priceCart(cartLines, { coupon });
   const gift = resolveGiftSleeve(cart, giftPick);
   const giftSleeve = gift?.active ? { size: gift.size, colorName: gift.colorName } : undefined;
 
@@ -88,6 +113,37 @@ export default function CheckoutView({
   const [saving, setSaving] = useState(false);
   const savingRef = useRef(false);
   const paymentRef = useRef<HTMLElement>(null);
+  const [couponNotice, setCouponNotice] = useState("");
+  const [restoring, setRestoring] = useState(false);
+
+  // Reminder emails link to /checkout?restore=<token>: rebuild that cart here,
+  // so it works on any device (the cart normally lives in this browser only).
+  useEffect(() => {
+    const token = new URLSearchParams(window.location.search).get("restore");
+    if (!token) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore from the URL
+    setRestoring(true);
+    fetch(`/api/checkout-draft?token=${encodeURIComponent(token)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { lines?: CartLine[]; email?: string; fullName?: string; phone?: string } | null) => {
+        if (data?.lines?.length) replaceCart(data.lines);
+        if (data?.email) {
+          const [firstName = "", ...rest] = (data.fullName ?? "").split(" ");
+          setShipping((prev) => ({
+            ...prev,
+            email: prev.email || data.email || "",
+            firstName: prev.firstName || firstName,
+            lastName: prev.lastName || rest.join(" "),
+            phone: prev.phone || data.phone || "",
+          }));
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        setRestoring(false);
+        window.history.replaceState(null, "", "/checkout");
+      });
+  }, []);
 
   // Meta InitiateCheckout: once per visit to /checkout, as soon as the cart is known
   // (the cart loads from storage right after hydration).
@@ -101,6 +157,10 @@ export default function CheckoutView({
 
   if (confirmed) return <OrderConfirmation order={confirmed} />;
 
+  if (cart.lines.length === 0 && restoring) {
+    return <p className="mt-12 text-stone">משחזרים את ההזמנה שלכם…</p>;
+  }
+
   if (cart.lines.length === 0) {
     return (
       <div className="mt-12 flex flex-col items-start gap-6 border-t border-line pt-12">
@@ -108,6 +168,18 @@ export default function CheckoutView({
         <ButtonLink href="/shop">להתחלת קנייה</ButtonLink>
       </div>
     );
+  }
+
+  function emailBlurred() {
+    const email = shipping.email.trim();
+    if (validateShipping({ ...shipping, email }).email) return;
+    saveCheckoutDraft({
+      email,
+      fullName: `${shipping.firstName} ${shipping.lastName}`.trim(),
+      phone: shipping.phone,
+      lines: cartLines,
+      coupon,
+    });
   }
 
   function updateField(name: ShippingField, value: string) {
@@ -136,11 +208,20 @@ export default function CheckoutView({
     // Save the lead / pending order (abandoned-cart capture).
     savingRef.current = true;
     setSaving(true);
-    const saved = await saveOrder(savedOrder, {
+    const { saved, couponApplied } = await saveOrder(savedOrder, {
       lines: cartLines,
       shipping: clean,
       giftPick,
+      coupon,
     });
+    // The server checks the coupon (first order only). If it said no, drop it here
+    // too, so the amount sent to PayPal matches the saved order exactly.
+    if (coupon && !couponApplied) {
+      setCoupon(null);
+      setCouponNotice("קוד RITUAL10 תקף להזמנה הראשונה בלבד, ולכן לא הופעל בהזמנה הזו.");
+    } else {
+      setCouponNotice("");
+    }
     savingRef.current = false;
     setSaving(false);
     setSavedOrder(saved);
@@ -175,12 +256,22 @@ export default function CheckoutView({
 
   return (
     <>
-    <CheckoutOfferPopup cart={cart} />
     <AnyCardNote className="mt-6 rounded-2xl bg-paper/80 px-4 py-3 ring-1 ring-line/60" />
     <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1.45fr] lg:gap-12">
       {/* Order summary first: top on mobile, first (right) column on desktop */}
       <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
         <OrderSummary cart={cart} gift={gift} images={images} />
+        {/* Coupon only before payment: after that the saved order's total is fixed. */}
+        {!unlocked && (
+          <div className="mt-4">
+            <CouponField note="קוד RITUAL10 – 10% הנחה על ההזמנה הראשונה" />
+          </div>
+        )}
+        {couponNotice && (
+          <p role="status" className="mt-3 rounded-2xl bg-copper-pale/40 px-4 py-2.5 text-sm text-copper-dark">
+            {couponNotice}
+          </p>
+        )}
       </div>
 
       <div className="min-w-0 space-y-6">
@@ -224,6 +315,7 @@ export default function CheckoutView({
               errors={errors}
               onChange={updateField}
               onSubmit={continueToPayment}
+              onEmailBlur={emailBlurred}
               submitting={saving}
             />
           )}

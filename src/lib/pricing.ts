@@ -5,13 +5,13 @@ import {
   FREE_RING_VALUE,
   GIFT_SLEEVE_MIN_BOTTLES,
   ORDER_DISCOUNT_LABEL,
-  ORDER_DISCOUNT_RATE,
   SLEEVE_BUMP_PRICE,
   SLEEVE_PRICE,
   SLEEVE_SLUG,
 } from "./offers";
 import { RING_COLORS, SLEEVE_COLORS, formatPrice, getProduct, isPurchasable, type Product, type RingColorId } from "./products";
 import { shippingFor } from "./shipping";
+import { couponDiscount, normalizeCoupon } from "./coupons";
 import type { PixelContent } from "./fpixel";
 
 /** Bottles are the products that come with a free silicone ring. */
@@ -34,8 +34,10 @@ export interface PricedCart {
   lines: PricedLine[];
   /** Items after per-item offers (bump sleeve), before the order discount. */
   subtotal: number;
-  /** The automatic order discount (₪, whole shekels). */
+  /** Coupon discount (₪, whole shekels); 0 without a valid code. */
   discount: number;
+  /** The coupon code that produced the discount, if any. */
+  coupon?: string;
   shipping: number;
   /** What the customer pays: subtotal − discount + shipping. */
   total: number;
@@ -47,7 +49,7 @@ export interface PricedCart {
   bottleCount: number;
 }
 
-export function priceCart(cartLines: CartLine[]): PricedCart {
+export function priceCart(cartLines: CartLine[], options: { coupon?: string | null } = {}): PricedCart {
   const resolved = cartLines.flatMap((line) => {
     const product = getProduct(line.slug);
     return product && isPurchasable(product) ? [{ line, product }] : [];
@@ -80,13 +82,15 @@ export function priceCart(cartLines: CartLine[]): PricedCart {
   });
 
   const subtotal = lines.reduce((s, l) => s + l.total, 0);
-  const discount = lines.length > 0 ? Math.round(subtotal * ORDER_DISCOUNT_RATE) : 0;
+  const coupon = lines.length > 0 ? normalizeCoupon(options.coupon) : undefined;
+  const discount = couponDiscount(coupon, subtotal);
   const shipping = lines.length > 0 ? shippingFor(bottleCount) : 0;
 
   return {
     lines,
     subtotal,
     discount,
+    ...(coupon && discount > 0 && { coupon }),
     shipping,
     total: subtotal - discount + shipping,
     freeShipping: lines.length > 0 && shipping === 0,

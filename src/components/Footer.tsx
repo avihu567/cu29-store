@@ -1,5 +1,6 @@
 import Link from "next/link";
 import BrandMark from "./BrandMark";
+import NewsletterSignup, { NEWSLETTER_OFFER } from "./NewsletterSignup";
 import OrganicDivider from "./OrganicDivider";
 import { POLICY_LINKS } from "./legal/LegalPage";
 import { BUSINESS, INSTAGRAM_HANDLE, INSTAGRAM_URL, MEDICAL_DISCLAIMER, SUPPORT_WHATSAPP_URL } from "@/lib/business";
@@ -43,6 +44,18 @@ export default function Footer() {
         </p>
         <BrandMark logo="mark" className="h-16 text-ink sm:h-20" />
       </div>
+      {/* Newsletter: RITUAL10 welcome offer */}
+      <section aria-labelledby="footer-newsletter" className="mx-auto max-w-7xl px-5 pb-12 sm:px-8 lg:px-10">
+        <div className="grid items-center gap-5 rounded-[var(--radius-card)] bg-paper/70 px-5 py-7 ring-1 ring-line/60 sm:px-8 md:grid-cols-[1fr_1.1fr] md:gap-10">
+          <div>
+            <h2 id="footer-newsletter" className="text-2xl text-ink sm:text-3xl">
+              {NEWSLETTER_OFFER}
+            </h2>
+            <p className="mt-2 text-sm text-stone">השראה לטקס הבוקר, טיפים לשמירה על הנחושת והטבות לחברי הרשימה.</p>
+          </div>
+          <NewsletterSignup source="footer" />
+        </div>
+      </section>
       <OrganicDivider mark={false} className="mx-auto max-w-7xl px-5" />
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1.15fr] lg:px-10">
         <div className="space-y-5">

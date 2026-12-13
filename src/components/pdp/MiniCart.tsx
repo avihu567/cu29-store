@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { useCart } from "@/lib/cart";
+import { useCart, useCoupon } from "@/lib/cart";
 import { lineOptions, priceCart, type PricedCart } from "@/lib/pricing";
 import { formatPrice } from "@/lib/products";
 import { lineImage } from "@/lib/variant-images";
@@ -25,7 +25,7 @@ export default function MiniCart({
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const cart = priceCart(useCart());
+  const cart = priceCart(useCart(), { coupon: useCoupon() });
 
   useEffect(() => {
     const dialog = ref.current;

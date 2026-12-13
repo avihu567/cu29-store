@@ -8,10 +8,11 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { after } from "next/server";
 import { sendOrderConfirmation } from "@/lib/email/send-order-confirmation";
 import { browserContext, sendPurchase } from "@/lib/meta-capi";
+import { markCheckoutRecovered } from "@/lib/marketing";
 import type { OrderRow } from "@/lib/orders";
 import { verifyPayPalOrder } from "@/lib/payments/paypal-server";
 import { DB_NOT_CONFIGURED, getSupabaseAdmin, serverError } from "@/lib/supabase-admin";
-import { buildOrderFields, type OrderDraftBody } from "@/lib/order-draft";
+import { allowedCoupon, buildOrderFields, type OrderDraftBody } from "@/lib/order-draft";
 
 interface PatchBody extends OrderDraftBody {
   action?: "update" | "paid";
@@ -46,7 +47,8 @@ async function handlePATCH(request: Request, { params }: { params: Promise<{ id:
 
   if (body.action === "update") {
     if (order.status !== "pending_payment") return Response.json({ error: "already_paid" }, { status: 409 });
-    const built = buildOrderFields(body);
+    const coupon = await allowedCoupon(db, body, id);
+    const built = buildOrderFields(body, coupon);
     if ("error" in built) return Response.json({ error: built.error }, { status: 400 });
     const { data, error } = await db
       .from("orders")
@@ -56,7 +58,7 @@ async function handlePATCH(request: Request, { params }: { params: Promise<{ id:
       .select("id, order_number, total")
       .single();
     if (error || !data) return Response.json({ error: "db_error" }, { status: 500 });
-    return Response.json({ id: data.id, orderNumber: data.order_number, total: data.total });
+    return Response.json({ id: data.id, orderNumber: data.order_number, total: data.total, couponApplied: Boolean(coupon) });
   }
 
   if (body.action === "paid") {
@@ -80,6 +82,8 @@ async function handlePATCH(request: Request, { params }: { params: Promise<{ id:
     // after(): sent once the response is out, so checkout never waits on email.
     if (row && order.status === "pending_payment" && (row.status === "paid" || row.status === "payment_review")) {
       after(() => sendOrderConfirmation(row).then((r) => console.log("[email]", row.order_number, r)));
+      // The customer bought: no abandoned-cart reminder for this email.
+      after(() => markCheckoutRecovered(db, row.email));
       // Meta Conversions API: server-side Purchase (same event ID as the browser pixel).
       if (row.status === "paid") {
         const ctx = browserContext(request);

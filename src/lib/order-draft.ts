@@ -4,15 +4,40 @@ import type { GiftSleevePick } from "./cart";
 import { cleanShipping, validateShipping, type ShippingDetails } from "./checkout";
 import { orderItems, sanitizeLines, stockItems } from "./orders";
 import { priceCart, resolveGiftSleeve } from "./pricing";
+import { normalizeCoupon } from "./coupons";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 export interface OrderDraftBody {
   lines?: unknown;
   shipping?: ShippingDetails;
   giftPick?: GiftSleevePick;
+  coupon?: unknown;
 }
 
-export function buildOrderFields(body: OrderDraftBody) {
-  const cart = priceCart(sanitizeLines(body.lines));
+/** Statuses that mean the customer already bought from us. */
+const BOUGHT = ["paid", "payment_review", "shipped", "delivered"];
+
+/**
+ * The coupon to apply, after the server check: RITUAL10 only on a first order
+ * (no earlier completed order with this email).
+ */
+export async function allowedCoupon(
+  db: SupabaseClient,
+  body: OrderDraftBody,
+  excludeOrderId?: string,
+): Promise<string | undefined> {
+  const code = normalizeCoupon(body.coupon);
+  const email = typeof body.shipping?.email === "string" ? body.shipping.email.trim() : "";
+  if (!code || !email) return undefined;
+  let q = db.from("orders").select("id", { count: "exact", head: true }).ilike("email", email.replace(/[\\%_]/g, (c) => `\\${c}`)).in("status", BOUGHT);
+  if (excludeOrderId) q = q.neq("id", excludeOrderId);
+  const { count, error } = await q;
+  if (error) return undefined;
+  return (count ?? 0) === 0 ? code : undefined;
+}
+
+export function buildOrderFields(body: OrderDraftBody, coupon?: string) {
+  const cart = priceCart(sanitizeLines(body.lines), { coupon });
   if (cart.lines.length === 0) return { error: "empty_cart" } as const;
   if (!body.shipping || Object.keys(validateShipping(body.shipping)).length > 0) {
     return { error: "invalid_shipping" } as const;

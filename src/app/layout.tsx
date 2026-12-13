@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Frank_Ruhl_Libre, Rubik } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
@@ -7,6 +8,7 @@ import WhatsAppFloat from "@/components/WhatsAppFloat";
 import AccessibilityWidget from "@/components/AccessibilityWidget";
 import GoogleTag from "@/components/analytics/GoogleTag";
 import MetaPixel from "@/components/analytics/MetaPixel";
+import NewsletterPopup from "@/components/NewsletterPopup";
 import { SITE_URL, jsonLdString, organizationJsonLd } from "@/lib/structured-data";
 import "./globals.css";
 
@@ -67,6 +69,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Footer />
         <WhatsAppFloat />
         <AccessibilityWidget />
+        {/* usePathname needs a Suspense boundary with Cache Components */}
+        <Suspense fallback={null}>
+          <NewsletterPopup />
+        </Suspense>
         <MetaPixel />
         <GoogleTag />
         <Analytics />

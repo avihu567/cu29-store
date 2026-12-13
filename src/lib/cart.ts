@@ -158,3 +158,50 @@ export function setGiftSleevePick(patch: GiftSleevePick) {
   }
   giftListeners.forEach((l) => l());
 }
+
+// ---------- Coupon code (RITUAL10), shared by the cart and checkout
+
+const COUPON_KEY = "cu29-coupon";
+let coupon: string | null = null;
+let couponLoaded = false;
+const couponListeners = new Set<() => void>();
+
+function getCouponSnapshot(): string | null {
+  if (!couponLoaded && typeof window !== "undefined") {
+    couponLoaded = true;
+    try {
+      coupon = window.localStorage.getItem(COUPON_KEY);
+    } catch {
+      coupon = null;
+    }
+  }
+  return coupon;
+}
+
+function subscribeCoupon(listener: () => void) {
+  couponListeners.add(listener);
+  return () => couponListeners.delete(listener);
+}
+
+/** The coupon code the shopper entered (not yet validated by the server). */
+export function useCoupon(): string | null {
+  return useSyncExternalStore(subscribeCoupon, getCouponSnapshot, () => null);
+}
+
+export function setCoupon(code: string | null) {
+  coupon = code;
+  couponLoaded = true;
+  try {
+    if (code) window.localStorage.setItem(COUPON_KEY, code);
+    else window.localStorage.removeItem(COUPON_KEY);
+  } catch {
+    // Storage unavailable — the code still works for this visit.
+  }
+  couponListeners.forEach((l) => l());
+}
+
+/** Replace the whole cart (used to restore an abandoned checkout from an email link). */
+export function replaceCart(next: CartLine[]) {
+  load();
+  commit(next);
+}

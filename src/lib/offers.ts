@@ -17,7 +17,5 @@ export const SLEEVE_BUMP_PRICE = 29;
 /** Buying this many bottles (or more) adds one cooling sleeve as a gift. */
 export const GIFT_SLEEVE_MIN_BOTTLES = 2;
 
-/** Automatic discount on every order, shown in the cart and at checkout (10%). */
-export const ORDER_DISCOUNT_RATE = 0.1;
-/** Label used everywhere the discount appears. */
-export const ORDER_DISCOUNT_LABEL = "הנחת 10%";
+/** Label of the order discount line (the RITUAL10 newsletter coupon). */
+export { COUPON_LABEL as ORDER_DISCOUNT_LABEL } from "./coupons";
