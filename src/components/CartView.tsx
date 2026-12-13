@@ -266,7 +266,7 @@ export default function CartView({
           )}
         </dl>
 
-        <CouponField note="קוד RITUAL10 – 10% הנחה על ההזמנה הראשונה" />
+        <CouponField />
 
         <ShippingProgress cart={cart} />
 

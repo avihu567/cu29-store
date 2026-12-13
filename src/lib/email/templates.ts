@@ -118,7 +118,7 @@ function itemsTable(order: OrderRow): string {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="rtl">
     ${rows}${gift}
     ${line("סכום ביניים", ils(order.subtotal))}
-    ${orderDiscount(order) > 0 ? line("קופון RITUAL10 (10%)", `-${ils(orderDiscount(order))}`) : ""}
+    ${orderDiscount(order) > 0 ? line("קופון הצטרפות (10%)", `-${ils(orderDiscount(order))}`) : ""}
     ${line("משלוח", Number(order.shipping) === 0 ? "חינם" : ils(order.shipping))}
     ${line("סה״כ שולם", ils(order.total), true)}
   </table>`;
@@ -203,7 +203,7 @@ export function customerEmail(order: OrderRow): { subject: string; html: string;
     ),
     ...(order.gift_sleeve ? [`• שרוול קירור במתנה — ${order.gift_sleeve.size} · ${order.gift_sleeve.colorName}`] : []),
     `סכום ביניים: ${ils(order.subtotal)}`,
-    ...(orderDiscount(order) > 0 ? [`קופון RITUAL10 (10%): -${ils(orderDiscount(order))}`] : []),
+    ...(orderDiscount(order) > 0 ? [`קופון הצטרפות (10%): -${ils(orderDiscount(order))}`] : []),
     `משלוח: ${Number(order.shipping) === 0 ? "חינם" : ils(order.shipping)}`,
     `סה״כ שולם: ${ils(order.total)}`,
     "",
@@ -283,7 +283,7 @@ export function adminEmail(order: OrderRow): { subject: string; html: string; te
         `• ${i.name} × ${i.quantity} — ${ils(i.total)}${i.options.length ? ` (${i.options.join(" · ")})` : ""}${i.freeRing ? ` + טבעת ${i.freeRing}` : ""}`,
     ),
     ...(order.gift_sleeve ? [`• שרוול מתנה — ${order.gift_sleeve.size} · ${order.gift_sleeve.colorName}`] : []),
-    ...(orderDiscount(order) > 0 ? [`קופון RITUAL10 (10%): -${ils(orderDiscount(order))}`] : []),
+    ...(orderDiscount(order) > 0 ? [`קופון הצטרפות (10%): -${ils(orderDiscount(order))}`] : []),
     `משלוח: ${Number(order.shipping) === 0 ? "חינם" : ils(order.shipping)}`,
     `סה״כ: ${ils(order.total)}`,
     "",

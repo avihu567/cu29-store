@@ -2,16 +2,18 @@
 
 import { useId, useState } from "react";
 import { setCoupon, useCoupon } from "@/lib/cart";
-import { WELCOME_COUPON, normalizeCoupon } from "@/lib/coupons";
+import { normalizeCouponInput } from "@/lib/coupons";
 
 /**
- * Coupon entry for the cart and checkout summaries. The code is checked for
- * format here; the server confirms it (first order only) when the order is saved.
+ * Coupon entry for the cart and checkout summaries. Codes are checked by the
+ * server (/api/coupon), so they never appear in the site's code; "first order
+ * only" is checked again when the order is saved.
  */
 export default function CouponField({ note }: { note?: string }) {
   const applied = useCoupon();
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
+  const [checking, setChecking] = useState(false);
   const inputId = useId();
   const errorId = useId();
 
@@ -32,16 +34,33 @@ export default function CouponField({ note }: { note?: string }) {
     );
   }
 
-  function apply(e: React.FormEvent) {
+  async function apply(e: React.FormEvent) {
     e.preventDefault();
-    const code = normalizeCoupon(value);
-    if (!code) {
+    const typed = normalizeCouponInput(value);
+    if (!typed) {
       setError("הקוד לא תקין. בדקו את האיות ונסו שוב.");
       return;
     }
-    setError("");
-    setCoupon(code);
-    setValue("");
+    setChecking(true);
+    try {
+      const res = await fetch("/api/coupon", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: typed }),
+      });
+      const data = (await res.json()) as { valid?: boolean; code?: string };
+      if (data.valid && data.code) {
+        setError("");
+        setCoupon(data.code);
+        setValue("");
+      } else {
+        setError("הקוד לא תקין. בדקו את האיות ונסו שוב.");
+      }
+    } catch {
+      setError("לא הצלחנו לבדוק את הקוד כרגע. נסו שוב בעוד רגע.");
+    } finally {
+      setChecking(false);
+    }
   }
 
   return (
@@ -54,7 +73,7 @@ export default function CouponField({ note }: { note?: string }) {
           id={inputId}
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          placeholder={`קוד קופון (למשל ${WELCOME_COUPON})`}
+          placeholder="קוד קופון"
           autoComplete="off"
           autoCapitalize="characters"
           dir="ltr"
@@ -64,9 +83,10 @@ export default function CouponField({ note }: { note?: string }) {
         />
         <button
           type="submit"
-          className="shrink-0 rounded-full border border-ink/20 bg-white px-4 py-2.5 text-sm text-ink hover:border-copper/60"
+          disabled={checking}
+          className="shrink-0 rounded-full border border-ink/20 bg-white px-4 py-2.5 text-sm text-ink hover:border-copper/60 disabled:opacity-60"
         >
-          הפעלה
+          {checking ? "בודקים…" : "הפעלה"}
         </button>
       </div>
       {error && (

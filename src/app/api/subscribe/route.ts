@@ -1,15 +1,15 @@
 // POST /api/subscribe — newsletter signup (footer form + popup).
-//   body: { email, source?: "footer" | "popup" | "banner", website? (honeypot) }
+//   body: { email, source?: "footer" | "popup", website? (honeypot) }
 // Saves the subscriber (Supabase `subscribers`) and sends the welcome email
-// with the RITUAL10 code. Signing up again after unsubscribing re-subscribes.
+// with the welcome code. Signing up again after unsubscribing re-subscribes.
 import { after } from "next/server";
-import { WELCOME_COUPON } from "@/lib/coupons";
+import { WELCOME_COUPON } from "@/lib/coupons-server";
 import { sendMarketingEmail } from "@/lib/email/send-marketing";
 import { welcomeEmail } from "@/lib/email/templates";
 import { cleanEmail, unsubscribeUrl } from "@/lib/marketing";
 import { DB_NOT_CONFIGURED, getSupabaseAdmin, serverError } from "@/lib/supabase-admin";
 
-const SOURCES = new Set(["footer", "popup", "banner"]);
+const SOURCES = new Set(["footer", "popup"]);
 
 async function handlePOST(request: Request) {
   let body: { email?: unknown; source?: unknown; website?: unknown };
@@ -29,7 +29,8 @@ async function handlePOST(request: Request) {
   if (!db) return Response.json(DB_NOT_CONFIGURED, { status: 503 });
 
   const { data: existing } = await db.from("subscribers").select("id, status, token").eq("email", email).maybeSingle();
-  if (existing?.status === "subscribed") return Response.json({ ok: true, already: true });
+  // Already on the list: the code is still theirs (it's in their welcome email).
+  if (existing?.status === "subscribed") return Response.json({ ok: true, already: true, coupon: WELCOME_COUPON });
 
   const now = new Date().toISOString();
   const { data, error } = existing

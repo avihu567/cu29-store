@@ -123,7 +123,7 @@ async function Result({ searchParams }: { searchParams: Promise<Search> }) {
             )}
             {orderDiscount(order) > 0 && (
               <li className="border-t border-line/70 pt-2.5 text-copper-deep">
-                קופון RITUAL10 (10%): -{formatPrice(orderDiscount(order))}
+                קופון הצטרפות (10%): -{formatPrice(orderDiscount(order))}
               </li>
             )}
             <li className="border-t border-line/70 pt-2.5 text-stone">

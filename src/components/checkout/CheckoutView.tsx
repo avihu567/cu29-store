@@ -218,7 +218,7 @@ export default function CheckoutView({
     // too, so the amount sent to PayPal matches the saved order exactly.
     if (coupon && !couponApplied) {
       setCoupon(null);
-      setCouponNotice("קוד RITUAL10 תקף להזמנה הראשונה בלבד, ולכן לא הופעל בהזמנה הזו.");
+      setCouponNotice("קוד הקופון תקף להזמנה הראשונה בלבד, ולכן לא הופעל בהזמנה הזו.");
     } else {
       setCouponNotice("");
     }
@@ -264,7 +264,7 @@ export default function CheckoutView({
         {/* Coupon only before payment: after that the saved order's total is fixed. */}
         {!unlocked && (
           <div className="mt-4">
-            <CouponField note="קוד RITUAL10 – 10% הנחה על ההזמנה הראשונה" />
+            <CouponField />
           </div>
         )}
         {couponNotice && (

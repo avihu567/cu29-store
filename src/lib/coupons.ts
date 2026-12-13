@@ -1,20 +1,24 @@
-// Coupon codes. Client-safe. The server re-checks every code before it is
-// charged (see lib/order-draft.ts): RITUAL10 is for a customer's first order.
+// Coupon handling that is safe in the browser. The actual codes live only on
+// the server (lib/coupons-server.ts), so they never appear in the site's code:
+// the browser keeps a code only after the server has confirmed it.
 
-/** Newsletter welcome code: 10% off the first order. */
-export const WELCOME_COUPON = "RITUAL10";
-export const WELCOME_COUPON_RATE = 0.1;
-/** How the discount line reads everywhere (cart, checkout, emails). */
-export const COUPON_LABEL = `קופון ${WELCOME_COUPON} · 10%`;
+/** Every valid coupon gives 10% off. */
+export const COUPON_RATE = 0.1;
+/** How the discount line reads in the cart, checkout and confirmation. */
+export const COUPON_LABEL = "קופון הצטרפות · 10%";
 
-/** A recognised code in canonical form, or undefined. */
-export function normalizeCoupon(code: unknown): string | undefined {
+/** Canonical form of whatever the shopper typed (format only, not validity). */
+export function normalizeCouponInput(code: unknown): string | undefined {
   if (typeof code !== "string") return undefined;
   const c = code.trim().toUpperCase();
-  return c === WELCOME_COUPON ? c : undefined;
+  return /^[A-Z0-9]{3,30}$/.test(c) ? c : undefined;
 }
 
-/** Discount (₪, whole shekels) a valid code gives on a subtotal. */
+/**
+ * Discount (₪, whole shekels) for an already-validated code. Pricing never
+ * checks validity itself: the server passes only codes it has verified, and
+ * the browser stores only codes the server confirmed.
+ */
 export function couponDiscount(code: string | undefined, subtotal: number): number {
-  return code === WELCOME_COUPON ? Math.round(subtotal * WELCOME_COUPON_RATE) : 0;
+  return code ? Math.round(subtotal * COUPON_RATE) : 0;
 }

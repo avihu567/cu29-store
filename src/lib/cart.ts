@@ -159,7 +159,7 @@ export function setGiftSleevePick(patch: GiftSleevePick) {
   giftListeners.forEach((l) => l());
 }
 
-// ---------- Coupon code (RITUAL10), shared by the cart and checkout
+// ---------- Coupon code (validated by the server), shared by the cart and checkout
 
 const COUPON_KEY = "cu29-coupon";
 let coupon: string | null = null;

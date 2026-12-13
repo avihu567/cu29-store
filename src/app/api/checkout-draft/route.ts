@@ -3,7 +3,7 @@
 //   POST { action: "recovered", email }               → the customer ordered (e.g. on WhatsApp)
 //   GET  ?token=…                                     → the saved cart, to restore it from a reminder link
 // Prices are recalculated on the server; nothing is trusted from the browser.
-import { normalizeCoupon } from "@/lib/coupons";
+import { knownCoupon } from "@/lib/coupons-server";
 import { cleanEmail, markCheckoutRecovered } from "@/lib/marketing";
 import { sanitizeLines } from "@/lib/orders";
 import { lineOptions, priceCart } from "@/lib/pricing";
@@ -30,7 +30,7 @@ async function handlePOST(request: Request) {
   }
 
   const lines = sanitizeLines(body.lines);
-  const cart = priceCart(lines, { coupon: normalizeCoupon(body.coupon) });
+  const cart = priceCart(lines, { coupon: knownCoupon(body.coupon) });
   if (cart.lines.length === 0) return Response.json({ error: "empty_cart" }, { status: 400 });
 
   // Stored per line: what's needed to rebuild the cart, plus names for the email.

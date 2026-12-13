@@ -2,15 +2,15 @@
 
 import { useId, useState } from "react";
 import { setCoupon } from "@/lib/cart";
-import { WELCOME_COUPON } from "@/lib/coupons";
 
 export const NEWSLETTER_OFFER = "הצטרפו לריטואל וקבלו 10% הנחה על ההזמנה הראשונה";
 /** Remembers in this browser that the visitor signed up (hides the popup/banner). */
 export const NEWSLETTER_STATE_KEY = "cu29-newsletter";
 
 /**
- * Newsletter signup (footer, popup and mobile banner). On success the RITUAL10
- * code is shown, applied to the cart automatically and emailed (welcome email).
+ * Newsletter signup (footer and popup). The welcome code is never shown on the
+ * site before signing up: the server returns it on success, it's applied to the
+ * cart automatically, shown here once, and emailed (welcome email).
  * Signing up is the explicit consent the anti-spam law requires; the note says so.
  */
 export default function NewsletterSignup({
@@ -18,7 +18,7 @@ export default function NewsletterSignup({
   tone = "light",
   onDone,
 }: {
-  source: "footer" | "popup" | "banner";
+  source: "footer" | "popup";
   tone?: "light" | "dark";
   onDone?: () => void;
 }) {
@@ -26,6 +26,7 @@ export default function NewsletterSignup({
   const [website, setWebsite] = useState(""); // honeypot, hidden from people
   const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [message, setMessage] = useState("");
+  const [code, setCode] = useState("");
   const inputId = useId();
   const noteId = useId();
 
@@ -44,7 +45,11 @@ export default function NewsletterSignup({
         body: JSON.stringify({ email: email.trim(), source, website }),
       });
       if (!res.ok) throw new Error(String(res.status));
-      setCoupon(WELCOME_COUPON);
+      const data = (await res.json()) as { coupon?: string };
+      if (data.coupon) {
+        setCoupon(data.coupon);
+        setCode(data.coupon);
+      }
       try {
         window.localStorage.setItem(NEWSLETTER_STATE_KEY, "subscribed");
       } catch {
@@ -64,9 +69,19 @@ export default function NewsletterSignup({
     return (
       <div role="status" className={`rounded-2xl px-5 py-4 text-center ${dark ? "bg-ivory/10" : "bg-white ring-1 ring-line/60"}`}>
         <p className={`text-[15px] ${dark ? "text-ivory" : "text-ink"}`}>ברוכים הבאים לריטואל!</p>
-        <p className={`mt-1 text-sm ${dark ? "text-ivory/80" : "text-stone"}`}>
-          הקוד <strong dir="ltr" className="font-medium">{WELCOME_COUPON}</strong> כבר הופעל בסל שלכם, ושלחנו אותו גם למייל.
-        </p>
+        {code ? (
+          <>
+            <p className={`mt-2 text-sm ${dark ? "text-ivory/80" : "text-stone"}`}>קוד הקופון שלכם:</p>
+            <p dir="ltr" className="mx-auto mt-1 inline-block rounded-xl border border-dashed border-copper px-4 py-1.5 text-lg tracking-[0.2em] text-ink">
+              {code}
+            </p>
+            <p className={`mt-2 text-sm ${dark ? "text-ivory/80" : "text-stone"}`}>
+              הוא כבר הופעל בסל הקניות שלכם (10% הנחה על ההזמנה הראשונה), ושלחנו אותו גם למייל.
+            </p>
+          </>
+        ) : (
+          <p className={`mt-1 text-sm ${dark ? "text-ivory/80" : "text-stone"}`}>שלחנו אליכם מייל עם קוד הקופון.</p>
+        )}
       </div>
     );
   }

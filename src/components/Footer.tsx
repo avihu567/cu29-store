@@ -44,7 +44,7 @@ export default function Footer() {
         </p>
         <BrandMark logo="mark" className="h-16 text-ink sm:h-20" />
       </div>
-      {/* Newsletter: RITUAL10 welcome offer */}
+      {/* Newsletter: 10% welcome offer (code sent only to subscribers) */}
       <section aria-labelledby="footer-newsletter" className="mx-auto max-w-7xl px-5 pb-12 sm:px-8 lg:px-10">
         <div className="grid items-center gap-5 rounded-[var(--radius-card)] bg-paper/70 px-5 py-7 ring-1 ring-line/60 sm:px-8 md:grid-cols-[1fr_1.1fr] md:gap-10">
           <div>

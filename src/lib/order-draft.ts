@@ -4,7 +4,7 @@ import type { GiftSleevePick } from "./cart";
 import { cleanShipping, validateShipping, type ShippingDetails } from "./checkout";
 import { orderItems, sanitizeLines, stockItems } from "./orders";
 import { priceCart, resolveGiftSleeve } from "./pricing";
-import { normalizeCoupon } from "./coupons";
+import { knownCoupon } from "./coupons-server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export interface OrderDraftBody {
@@ -18,7 +18,7 @@ export interface OrderDraftBody {
 const BOUGHT = ["paid", "payment_review", "shipped", "delivered"];
 
 /**
- * The coupon to apply, after the server check: RITUAL10 only on a first order
+ * The coupon to apply, after the server check: a real code, and only on a first order
  * (no earlier completed order with this email).
  */
 export async function allowedCoupon(
@@ -26,7 +26,7 @@ export async function allowedCoupon(
   body: OrderDraftBody,
   excludeOrderId?: string,
 ): Promise<string | undefined> {
-  const code = normalizeCoupon(body.coupon);
+  const code = knownCoupon(body.coupon);
   const email = typeof body.shipping?.email === "string" ? body.shipping.email.trim() : "";
   if (!code || !email) return undefined;
   let q = db.from("orders").select("id", { count: "exact", head: true }).ilike("email", email.replace(/[\\%_]/g, (c) => `\\${c}`)).in("status", BOUGHT);

@@ -11,7 +11,7 @@ import {
 } from "./offers";
 import { RING_COLORS, SLEEVE_COLORS, formatPrice, getProduct, isPurchasable, type Product, type RingColorId } from "./products";
 import { shippingFor } from "./shipping";
-import { couponDiscount, normalizeCoupon } from "./coupons";
+import { couponDiscount, normalizeCouponInput } from "./coupons";
 import type { PixelContent } from "./fpixel";
 
 /** Bottles are the products that come with a free silicone ring. */
@@ -82,7 +82,8 @@ export function priceCart(cartLines: CartLine[], options: { coupon?: string | nu
   });
 
   const subtotal = lines.reduce((s, l) => s + l.total, 0);
-  const coupon = lines.length > 0 ? normalizeCoupon(options.coupon) : undefined;
+  // Callers pass only validated codes (server-checked); pricing just applies them.
+  const coupon = lines.length > 0 ? normalizeCouponInput(options.coupon) : undefined;
   const discount = couponDiscount(coupon, subtotal);
   const shipping = lines.length > 0 ? shippingFor(bottleCount) : 0;
 
