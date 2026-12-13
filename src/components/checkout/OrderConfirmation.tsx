@@ -26,8 +26,9 @@ export default function OrderConfirmation({ order }: { order: ConfirmedOrder }) 
   useEffect(() => {
     if (tracked.current) return;
     tracked.current = true;
-    fpixel.purchaseOnce({ contents: pixelContents(cart), value: cart.total, orderId });
-  }, [cart, orderId]);
+    // Order number = the same event ID the server sends to Meta (deduplication).
+    fpixel.purchaseOnce({ contents: pixelContents(cart), value: cart.total, orderId: orderRef || orderId });
+  }, [cart, orderId, orderRef]);
 
   return (
     <div className="mx-auto mt-10 max-w-2xl">

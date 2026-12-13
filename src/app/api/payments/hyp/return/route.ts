@@ -9,6 +9,7 @@
 // /checkout/thank-you.
 import { after } from "next/server";
 import { sendOrderConfirmation } from "@/lib/email/send-order-confirmation";
+import { browserContext, sendPurchase } from "@/lib/meta-capi";
 import type { OrderRow } from "@/lib/orders";
 import { getHypConfig, verifyHypReturn } from "@/lib/payments/hyp";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
@@ -71,6 +72,11 @@ export async function GET(request: Request): Promise<Response> {
         const forEmail = { ...row, payment_method: "hyp" } as OrderRow;
         // First transition only (a refresh of this URL finds the order already paid).
         after(() => sendOrderConfirmation(forEmail).then((r) => console.log("[email]", row.order_number, r)));
+        // Meta Conversions API: server-side Purchase (same event ID as the thank-you page pixel).
+        if (row.status === "paid") {
+          const ctx = browserContext(request);
+          after(() => sendPurchase(row, ctx).then((r) => console.log("[meta-capi]", row.order_number, r)));
+        }
       }
     }
 

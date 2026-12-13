@@ -7,6 +7,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { after } from "next/server";
 import { sendOrderConfirmation } from "@/lib/email/send-order-confirmation";
+import { browserContext, sendPurchase } from "@/lib/meta-capi";
 import type { OrderRow } from "@/lib/orders";
 import { verifyPayPalOrder } from "@/lib/payments/paypal-server";
 import { DB_NOT_CONFIGURED, getSupabaseAdmin, serverError } from "@/lib/supabase-admin";
@@ -79,6 +80,11 @@ async function handlePATCH(request: Request, { params }: { params: Promise<{ id:
     // after(): sent once the response is out, so checkout never waits on email.
     if (row && order.status === "pending_payment" && (row.status === "paid" || row.status === "payment_review")) {
       after(() => sendOrderConfirmation(row).then((r) => console.log("[email]", row.order_number, r)));
+      // Meta Conversions API: server-side Purchase (same event ID as the browser pixel).
+      if (row.status === "paid") {
+        const ctx = browserContext(request);
+        after(() => sendPurchase(row, ctx).then((r) => console.log("[meta-capi]", row.order_number, r)));
+      }
     }
     return Response.json({ status: row?.status, orderNumber: row?.order_number, verification: check });
   }

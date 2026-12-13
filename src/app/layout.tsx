@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import AccessibilityWidget from "@/components/AccessibilityWidget";
+import GoogleTag from "@/components/analytics/GoogleTag";
 import MetaPixel from "@/components/analytics/MetaPixel";
 import { SITE_URL, jsonLdString, organizationJsonLd } from "@/lib/structured-data";
 import "./globals.css";
@@ -49,6 +50,8 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
   },
   twitter: { card: "summary_large_image" },
+  // Meta Business: proves cu29ritual.com belongs to the CU29 business portfolio.
+  other: { "facebook-domain-verification": "fhz1z5b7q1e6wwb8qxgs755eqa0i5r" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -65,6 +68,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <WhatsAppFloat />
         <AccessibilityWidget />
         <MetaPixel />
+        <GoogleTag />
         <Analytics />
         {/* schema.org Organization (site-wide) */}
         <script

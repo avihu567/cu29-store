@@ -2,17 +2,19 @@ import Script from "next/script";
 import { Suspense } from "react";
 import { FB_PIXEL_ID } from "@/lib/fpixel";
 import PixelRouteTracker from "./PixelRouteTracker";
+import { TRACKED_HOSTS_REGEX } from "./tracked-hosts";
 
 /**
  * Meta Pixel base code: loads fbevents.js after hydration (doesn't block
  * rendering), initializes the pixel and tracks the initial PageView.
- * Route-change PageViews come from PixelRouteTracker. Skipped on /admin.
+ * Route-change PageViews come from PixelRouteTracker. Runs only on the live
+ * domain (not localhost or previews) and never on /admin.
  */
 export default function MetaPixel() {
   return (
     <>
       <Script id="meta-pixel" strategy="afterInteractive">
-        {`if(!location.pathname.startsWith("/admin")){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        {`if(${TRACKED_HOSTS_REGEX}.test(location.hostname)&&!location.pathname.startsWith("/admin")){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
 n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
