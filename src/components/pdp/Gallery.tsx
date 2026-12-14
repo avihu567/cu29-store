@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import BrandPlaceholder from "../BrandPlaceholder";
 import ProductArt from "../ProductArt";
 import type { ArtVariant, GalleryImage } from "@/lib/products";
+import { useCloseDialogOnLeave } from "@/lib/use-close-dialog-on-leave";
 
 /**
  * Product gallery: square white frame (product photos are 1:1 on white),
@@ -38,6 +39,7 @@ export default function Gallery({
   // Images that have been shown at least once (so they stay mounted for the fade).
   const [seen, setSeen] = useState<Set<number>>(() => new Set([0, start]));
   const dialogRef = useRef<HTMLDialogElement>(null);
+  useCloseDialogOnLeave(dialogRef);
   const hasThumbs = images.length > 1;
 
   function show(i: number) {

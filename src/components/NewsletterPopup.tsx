@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { useCloseDialogOnLeave } from "@/lib/use-close-dialog-on-leave";
 import NewsletterSignup, { NEWSLETTER_OFFER, NEWSLETTER_STATE_KEY } from "./NewsletterSignup";
 
 /** Phones: a centered popup after 5 seconds. */
@@ -45,6 +46,8 @@ export default function NewsletterPopup() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const shown = useRef(false);
   const quiet = QUIET_PATHS.some((p) => pathname.startsWith(p));
+  // Lives in the layout (never unmounts): this closes it when the visitor navigates away.
+  useCloseDialogOnLeave(dialogRef);
 
   useEffect(() => {
     if (quiet || shown.current || readState() !== "open") return;

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { useCart, useCoupon } from "@/lib/cart";
+import { useCloseDialogOnLeave } from "@/lib/use-close-dialog-on-leave";
 import { lineOptions, priceCart, type PricedCart } from "@/lib/pricing";
 import { formatPrice } from "@/lib/products";
 import { lineImage } from "@/lib/variant-images";
@@ -33,6 +34,13 @@ export default function MiniCart({
     if (open && !dialog.open) dialog.showModal();
     if (!open && dialog.open) dialog.close();
   }, [open]);
+  useCloseDialogOnLeave(ref);
+
+  /** Close the modal right away, before any navigation starts. */
+  function closeNow() {
+    ref.current?.close();
+    onClose();
+  }
 
   return (
     <dialog
@@ -104,13 +112,15 @@ export default function MiniCart({
         <div className="space-y-2.5">
           <Link
             href="/cart"
+            // Runs before the navigation: a modal left open on the hidden product page blocks /cart.
+            onClick={closeNow}
             className="btn-copper flex w-full items-center justify-center rounded-full px-6 py-4 text-sm tracking-[0.06em]"
           >
             לסל ולתשלום
           </Link>
           <button
             type="button"
-            onClick={onClose}
+            onClick={closeNow}
             className="flex w-full items-center justify-center rounded-full border border-line px-6 py-3.5 text-sm text-ink hover:border-copper/60"
           >
             המשך קנייה
